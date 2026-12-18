@@ -372,3 +372,178 @@
   .marine .cmp-landscape tbody tr.row-on { background: rgba(54, 242, 223, .1); }
   .marine .cmp-landscape tbody tr.row-on th button { color: #fff; font-weight: 700; }
 }
+
+/* ======================================================================
+   宽横屏（≥ 880px）· 预测 / 档案 / 提醒页再美化
+   - 三页统一使用更紧凑的标题横幅，内容区放宽到 1000px 居中
+   - 预测：图表卡内「左趋势图 + 右竖向三格统计」
+   - 提醒：提醒卡内「左提示文案/操作 + 右趋势图面板」
+   - 档案：左列点位与操作，右列 2×2 键值信息块
+   只影响 (orientation: landscape) 且 ≥ 880px；竖屏与 560–880 横屏保持原样。
+   ====================================================================== */
+@media (orientation: landscape) and (min-width: 880px) {
+  .marine article[data-page="2"],
+  .marine article[data-page="3"],
+  .marine article[data-page="4"] {
+    max-width: min(100%, 1000px);
+  }
+
+  .marine article[data-page="2"] .page-title,
+  .marine article[data-page="3"] .page-title,
+  .marine article[data-page="4"] .page-title {
+    min-height: clamp(72px, 9dvh, 96px);
+    margin-bottom: 14px;
+    border-radius: 24px;
+    font-size: clamp(24px, 2.3vw, 36px);
+  }
+
+  /* ---------- 预测页：趋势图 + 竖向统计 ---------- */
+  .marine article[data-page="2"] > p:nth-of-type(2) {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+  .marine article[data-page="2"] .options button {
+    padding: 11px 0;
+    font-size: 15px;
+  }
+  .marine article[data-page="2"] .chart {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 216px;
+    grid-template-areas: "h stats" "trend stats";
+    column-gap: clamp(16px, 2vw, 28px);
+    align-items: start;
+    max-width: none;
+  }
+  .marine article[data-page="2"] .chart h3 {
+    grid-area: h;
+    margin: 0 0 4px;
+    font-size: 21px;
+  }
+  .marine article[data-page="2"] .chart .trend {
+    grid-area: trend;
+    max-width: clamp(360px, 56dvh, 500px);
+  }
+  .marine article[data-page="2"] .chart .stats {
+    grid-area: stats;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    max-width: none;
+    margin: 0;
+  }
+  .marine article[data-page="2"] .stats > div {
+    padding: 13px 15px;
+    border-radius: 16px;
+  }
+  .marine article[data-page="2"] .stats b {
+    font-size: 24px;
+  }
+  .marine article[data-page="2"] .stats > div:last-child {
+    background: rgba(54, 242, 223, .1);
+    box-shadow: inset 0 0 0 1px rgba(54, 242, 223, .3);
+  }
+
+  /* ---------- 提醒页：提示文案 + 趋势面板 ---------- */
+  .marine article[data-page="4"] .alert {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    grid-template-areas: "tag trend" "h3 trend" "p trend" "btn trend";
+    column-gap: clamp(16px, 2.2vw, 30px);
+    align-items: start;
+    max-width: none;
+  }
+  .marine article[data-page="4"] .alert .tag {
+    grid-area: tag;
+    margin-bottom: 12px;
+  }
+  .marine article[data-page="4"] .alert h3 {
+    grid-area: h3;
+    margin: 0 0 8px;
+    font-size: clamp(22px, 2.2vw, 30px);
+  }
+  .marine article[data-page="4"] .alert p {
+    grid-area: p;
+    margin: 0 0 10px;
+  }
+  .marine article[data-page="4"] .alert .trend {
+    grid-area: trend;
+    max-width: none;
+    margin: 0;
+    padding: 12px 10px 6px;
+    border-radius: 18px;
+    background: rgba(4, 26, 51, .35);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+  }
+  .marine article[data-page="4"] .alert > button {
+    grid-area: btn;
+    width: fit-content;
+    margin-top: 6px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(54, 242, 223, .14);
+    box-shadow: inset 0 0 0 1px rgba(54, 242, 223, .4);
+    font-weight: 600;
+  }
+
+  /* ---------- 档案页：左列简介 + 操作，右列 2×2 键值块 ---------- */
+  .marine article[data-page="3"] .profile {
+    display: grid;
+    grid-template-columns: minmax(220px, .72fr) minmax(0, 1.28fr);
+    grid-template-areas: "who dl" "btn dl";
+    column-gap: clamp(20px, 2.6vw, 40px);
+    align-items: start;
+    max-width: none;
+  }
+  .marine article[data-page="3"] .profile .who {
+    grid-area: who;
+    gap: 16px;
+  }
+  .marine article[data-page="3"] .profile .who svg {
+    width: 34px;
+    height: 34px;
+    padding: 12px;
+  }
+  .marine article[data-page="3"] .profile .who h3 {
+    font-size: 23px;
+  }
+  .marine article[data-page="3"] .profile .who p {
+    margin-top: 5px;
+    font-size: 14px;
+  }
+  .marine article[data-page="3"] .profile dl {
+    grid-area: dl;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+  }
+  .marine article[data-page="3"] .profile dl > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 12px 14px;
+    border: 1px solid var(--hair);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .05);
+  }
+  .marine article[data-page="3"] .profile dt {
+    font-size: 12px;
+  }
+  .marine article[data-page="3"] .profile dd {
+    font-size: 17px;
+  }
+  .marine article[data-page="3"] .profile > button {
+    grid-area: btn;
+    width: fit-content;
+    margin-top: 6px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    color: #bffcf5;
+    background: rgba(54, 242, 223, .14);
+    box-shadow: inset 0 0 0 1px rgba(54, 242, 223, .4);
+    font-weight: 600;
+  }
+}
