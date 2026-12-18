@@ -68,6 +68,12 @@ function AppShell() {
         />
 
         <div className="topbar-right">
+          {/* 从主页面「进入可视化系统」过来的入口：回到智海渔图工作台（桌面版与线上静态站同源都有 /m/） */}
+          {!import.meta.env.DEV && (
+            <a className="connection-pill workbench-back" href="/m/index.html">
+              ← 返回工作台
+            </a>
+          )}
           <SceneModeToggle viewer={viewer} />
           <div className="connection-pill">
             <CloudSyncOutlined />

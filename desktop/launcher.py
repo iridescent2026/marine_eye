@@ -1,8 +1,8 @@
 """智海渔图（Marine Eye）桌面版启动器。
 
-流程：选一个本机空闲端口 → 启动内置 FastAPI（API 与前端页面同源托管）→
-用 Edge 的「应用窗口」模式打开（找不到 Edge 时退回默认浏览器）。
-关闭应用窗口后服务随之退出，不留后台进程。
+流程：选一个本机空闲端口 → 启动内置 FastAPI（API、三维海图与移动端主页面同源托管）→
+用 Edge 的「应用窗口」模式打开主页面 /m/index.html（找不到 Edge 时退回默认浏览器）。
+主页面里的「进入可视化系统」通向同源的三维海图 /；关闭应用窗口后服务随之退出，不留后台进程。
 
 环境变量（自检 / 排障用）：
 - MARINE_EYE_PORT：固定端口（默认从 5002 起找空闲）
@@ -166,7 +166,9 @@ def main() -> int:
         print(f"[MarineEye] 服务已就绪：{base_url}", flush=True)
         if no_window:
             return
-        proc = _open_app_window(base_url + "/")
+        # 打开「智海渔图工作台」主页面（marine-app，挂在 /m/）；
+        # 主页面的「进入可视化系统」再跳到同源根路径的三维海图
+        proc = _open_app_window(base_url + "/m/index.html")
         if proc is not None:
             proc.wait()
             server.should_exit = True

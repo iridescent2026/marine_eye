@@ -534,3 +534,18 @@ button,
     min-width: 0;
   }
 }
+
+/* 从工作台主页面「进入可视化系统」过来后的返回入口（仅生产构建显示） */
+.workbench-back {
+  justify-content: center;
+  padding: 0 12px;
+  white-space: nowrap;
+  color: rgba(218, 217, 215, 0.9);
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+.workbench-back:hover {
+  color: #fff;
+  border-color: rgba(218, 217, 215, 0.35);
+}

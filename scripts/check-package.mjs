@@ -58,6 +58,11 @@ ok(launcher.includes('--app='), '启动器用 Edge 应用窗口模式打开（�
 ok(launcher.includes('MARINE_EYE_NO_WINDOW'), '启动器支持无窗口自检模式')
 ok(launcher.includes('MARINE_EYE_PORT'), '启动器支持固定端口（自检用）')
 ok(launcher.includes('proc.wait()') && launcher.includes('should_exit = True'), '关闭应用窗口后服务随之退出')
+ok(launcher.includes('base_url + "/m/index.html"'), '桌面版启动器打开主页面 /m/index.html（再由主页面进入三维海图）')
+ok(read('frontend/src/components/AppShell.jsx').includes('返回工作台') && read('frontend/src/components/AppShell.jsx').includes('href="/m/index.html"'), '三维海图顶栏有「返回工作台」入口')
+const landscapeCss = read('marine-app/src/landscape.css')
+ok(landscapeCss.includes('(orientation: landscape)') && read('marine-app/src/main.jsx').includes("import './landscape.css'"), '移动端主页面有横屏适配样式并已引入')
+ok(landscapeCss.includes('grid-template-areas') && landscapeCss.includes('"hero  head"'), '横屏首页是左右两栏布局（主视觉 + 巡测数据）')
 
 // ---- 可执行目录 ----
 ok(buildExe.includes('--windowed') && buildExe.includes('--onedir'), 'PyInstaller 用 onedir + windowed')

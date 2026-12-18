@@ -1,0 +1,221 @@
+/* 横屏主界面（桌面版窗口 / 手机横屏，宽 ≥ 700px 且横屏时生效；竖屏保持原样）
+   思路：顶栏横贯全宽，底部导航变成横向 dock，首页内容展开为「左侧三维海图主视觉 + 右侧巡测数据」两栏；
+   其余标签页（巡测/预测/档案/提醒）在居中宽栏里展示。所有 cqw 尺寸在这里换成 px / clamp，避免容器变宽后被放大。 */
+
+@media (orientation: landscape) and (min-width: 700px) {
+  /* ---------- 外壳：顶栏 / 内容 / 引导 / 底部导航 ---------- */
+  main.shell.marine:not(.setup) {
+    max-width: none;
+    width: 100%;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "header"
+      "article"
+      "guide"
+      "nav";
+    background: radial-gradient(ellipse at 18% 0%, #0a3a5e 0%, #022148 52%, #01152e 100%);
+  }
+  main.shell.marine:not(.setup) > header { grid-area: header; }
+  main.shell.marine:not(.setup) > article { grid-area: article; min-height: 0; overflow: auto; }
+  main.shell.marine:not(.setup) > .guide { grid-area: guide; }
+  main.shell.marine:not(.setup) > nav { grid-area: nav; }
+
+  /* 地点选择页保持窄栏居中，只是略微加宽 */
+  main.shell.marine.setup { max-width: 600px; width: 100%; }
+
+  /* ---------- 顶栏 ---------- */
+  .marine header {
+    padding: 10px 34px;
+    min-height: 0;
+    gap: 14px;
+    font-size: 22px;
+  }
+  .marine header img { width: 52px; margin: 0; }
+  .marine header small { font-size: 10px; letter-spacing: .29em; }
+  .marine em { font-size: 14px; padding: 0; }
+  .marine header button { min-width: 38px; height: 38px; }
+
+  /* ---------- 底部导航：横向 dock ---------- */
+  .marine nav {
+    flex-direction: row;
+    justify-content: center;
+    gap: clamp(22px, 5vw, 76px);
+    padding: 10px 24px max(10px, env(safe-area-inset-bottom));
+    min-height: 0;
+    background: linear-gradient(#0b3666, #022148);
+  }
+  .marine nav:before { height: 9px; }
+  .marine nav button {
+    flex-direction: row;
+    gap: 8px;
+    font-size: 15px;
+    min-height: 40px;
+    padding: 0 14px;
+  }
+  .marine nav button svg { width: 20px; height: 20px; }
+  .marine nav .active { color: var(--aqua); }
+
+  .marine article { padding: 16px 36px 12px; }
+  .marine .line { min-height: 0; font-size: 15px; }
+  .marine .location { font-size: 17px; min-height: 0; max-width: none; }
+  .marine .location span { max-width: none; }
+  .marine .line h3 { font-size: clamp(20px, 1.8vw, 26px); margin: 0; }
+  .marine .line button { min-height: 0; font-size: 14px; }
+  .marine .row { width: 100%; margin-left: 0; margin-right: 0; }
+  .marine .metrics strong { font: 700 clamp(26px, 2.5vw, 40px) Arial, sans-serif; }
+  .marine .metrics button { font-size: 14px; }
+
+  /* ---------- 首页（data-page=0）：左主视觉 + 右数据 ---------- */
+  .marine article[data-page="0"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "loc   loc"
+      "hero  head"
+      "hero  note"
+      "hero  metrics"
+      "hero  row"
+      "hero  footer";
+    column-gap: clamp(20px, 2.4vw, 34px);
+    align-content: start;
+    padding: 16px 36px 8px;
+  }
+  .marine article[data-page="0"] > .line:first-child { grid-area: loc; margin-bottom: 6px; }
+  .marine article[data-page="0"] > .hero { grid-area: hero; }
+  .marine article[data-page="0"] > .hero + .line { grid-area: head; }
+  .marine article[data-page="0"] > .hero + .line + small { grid-area: note; }
+  .marine article[data-page="0"] > .metrics { grid-area: metrics; }
+  .marine article[data-page="0"] > .row { grid-area: row; }
+  .marine article[data-page="0"] > footer { grid-area: footer; }
+
+  .marine article[data-page="0"] .hero {
+    margin: 0;
+    padding: 34px 36px;
+    height: auto;
+    min-height: 0;
+    border-radius: 30px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      linear-gradient(100deg, #032940f2 0%, rgba(3, 41, 64, .55) 46%, transparent 78%),
+      var(--sea) center 22% / cover no-repeat;
+    mask-image: none;
+    box-shadow: inset 0 0 0 1px #7fe9ff26;
+  }
+  .marine article[data-page="0"] .hero:before { display: none; }
+  .marine article[data-page="0"] .hero > div { transform: none; }
+  .marine article[data-page="0"] .hero h2 {
+    font-size: clamp(36px, 4.2vw, 62px);
+    margin: 0 0 22px;
+    letter-spacing: .06em;
+    text-shadow: 0 4px 18px #001e3c;
+  }
+  .marine article[data-page="0"] .hero a {
+    font-size: 18px;
+    padding: 13px 24px;
+    border-radius: 40px;
+    gap: 8px;
+    background: var(--aqua);
+    color: #021e3b;
+    font-weight: 700;
+  }
+  .marine .station {
+    left: auto;
+    right: 16%;
+    top: 38%;
+    transform: translate(50%, -100%);
+    font-size: 14px;
+    padding: 3px 8px;
+  }
+
+  .marine article[data-page="0"] > .hero + .line { margin-top: 2px; }
+  .marine article[data-page="0"] > .hero + .line + small { font-size: 14px; margin-bottom: 4px; }
+  .marine article[data-page="0"] .metrics {
+    margin: 10px 0 6px;
+    height: clamp(220px, 36dvh, 330px);
+    border-radius: 0;
+    gap: 12px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    background: var(--sea) center 56% / 100% auto no-repeat;
+    mask-image: linear-gradient(transparent, #000 4%, #000 97%, transparent);
+  }
+  .marine article[data-page="0"] .metrics button:nth-child(n) {
+    padding: 16px 8px 16px clamp(16px, 2.4vw, 30px);
+    background: none;
+    white-space: normal;
+  }
+  .marine article[data-page="0"] .metrics button:nth-child(even) {
+    padding-left: clamp(12px, 1.8vw, 22px);
+  }
+  .marine article[data-page="0"] .metrics small { font-size: 15px; }
+  .marine article[data-page="0"] strong { margin-left: 24px; }
+  .marine article[data-page="0"] > .row {
+    margin: 10px 0 0;
+    padding: 12px 22px;
+    min-height: 48px;
+    font-size: 15px;
+  }
+  .marine footer { margin: 10px 0 2px; font-size: 12px; }
+
+  /* ---------- 其余标签页：居中宽栏 ---------- */
+  .marine article[data-page="1"],
+  .marine article[data-page="2"],
+  .marine article[data-page="3"],
+  .marine article[data-page="4"] {
+    display: block;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 18px 36px 10px;
+  }
+  .marine .page-title {
+    display: flex;
+    align-items: center;
+    height: auto;
+    min-height: 112px;
+    margin: 0 0 16px;
+    padding: 0 34px;
+    border-radius: 28px;
+    font-size: clamp(30px, 3vw, 44px);
+    background-image:
+      linear-gradient(90deg, #022148f2 8%, #022148aa 42%, transparent 82%),
+      var(--sea);
+    background-position: center, center 32%;
+    background-size: 100% 100%, cover;
+    mask-image: none;
+    letter-spacing: .06em;
+  }
+  .marine article > p { font-size: 15px; margin: 10px 0; }
+  .marine article > section:not(.hero) { padding: 22px 30px; }
+  .marine article[data-page="1"] .options,
+  .marine article[data-page="2"] .options {
+    background: #0e355f;
+    border-radius: 20px;
+    padding: 6px;
+  }
+  .marine article[data-page="1"] .metrics { gap: 12px; margin: 14px 0; }
+  .marine article[data-page="1"] .metrics button { padding: 18px 20px; }
+  .marine article[data-page="2"] section svg {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    margin: 0 auto;
+  }
+
+  /* ---------- 底部新手引导（横屏时收成居中的一条） ---------- */
+  .marine .guide {
+    width: min(100% - 48px, 980px);
+    max-height: 34dvh;
+    margin: 4px auto 8px;
+    padding: 16px 26px 14px;
+    border-radius: 20px;
+  }
+}
