@@ -1,0 +1,87 @@
+.window {
+  position: absolute;
+  overflow: hidden;
+  border: 1px solid rgba(218, 217, 215, 0.1);
+  border-radius: 4px;
+  background: rgba(38, 37, 35, 0.97);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6), 0 0 1px rgba(218, 217, 215, 0.08);
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 0 0 12px;
+  cursor: grab;
+  user-select: none;
+  background: rgba(31, 30, 28, 0.95);
+  border-bottom: 1px solid rgba(218, 217, 215, 0.06);
+}
+
+.windowTitle {
+  overflow: hidden;
+  color: rgba(218, 217, 215, 0.7);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  letter-spacing: 0.08em;
+}
+
+.windowControls {
+  display: flex;
+  height: 32px;
+}
+
+.winBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: rgba(195, 194, 190, 0.5);
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.winBtn:hover {
+  background: rgba(218, 217, 215, 0.08);
+  color: #F0F0F0;
+}
+
+.winClose:hover {
+  background: rgba(180, 60, 50, 0.75);
+  color: #ffffff;
+}
+
+.content {
+  overflow: auto;
+  background: rgba(38, 37, 35, 0.5);
+}
+
+.resizeHandle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: se-resize;
+}
+
+.resizeHandle::after {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid rgba(218, 217, 215, 0.2);
+  border-bottom: 1px solid rgba(218, 217, 215, 0.2);
+  content: "";
+}

@@ -1,0 +1,12 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.13.4
+numpy==2.0.1
+matplotlib==3.9.2
+scikit-image==0.24.0
+trimesh==4.4.9
+pygltflib==1.16.2
+pyproj==3.7.2
+shapely==2.1.2
+pyvista==0.44.1
+vtk==9.3.1

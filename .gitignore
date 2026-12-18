@@ -1,0 +1,35 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# --- 环境变量 / 密钥（勿提交）---
+.env
+.env.local
+.env.*.local
+
+# --- 前端 ---
+frontend/node_modules/
+node_modules/
+frontend/dist/
+*.log
+
+# --- 数据（真实 CMEMS NetCDF 体积大、存放于外部磁盘，不入库）---
+*.nc
+*.nc4
+tiles/
+shots/
+tmp_ppt_unpacked/
+tmp_app_home.png
+
+# CMEMS 产品目录元数据快照（非代码，数据来源详见 README）
+bgc_desc.json
+bgc_desc2.json
+phy_desc.json
+
+# --- 系统 ---
+.DS_Store
+Thumbs.db

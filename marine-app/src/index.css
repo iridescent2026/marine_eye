@@ -1,0 +1,108 @@
+*{box-sizing:border-box}
+body{margin:0;background:#032236;color:#11384c;font:15px "Microsoft YaHei",sans-serif}
+main{height:100dvh;margin:auto;position:relative;overflow:hidden}
+.intro,.hero{background:radial-gradient(ellipse at 73% -12%,#ebffff 0%,#41d3dc 14%,#047c9c 38%,#034268 62%,#02182f 95%);color:white;isolation:isolate}
+.sea{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.intro{text-align:center}
+.title{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);width:100%;text-shadow:0 3px 18px #003456}
+.title img{width:min(190px,24vh);filter:drop-shadow(0 0 20px #ceffff88)}
+h1{font-size:clamp(34px,6vh,58px);letter-spacing:.15em;margin:-10px 0 6px;padding-left:.15em}
+.title b{letter-spacing:.52em;font-size:12px}
+.title p{letter-spacing:.13em;font-size:13px;margin-top:22px}
+button,a,label,header,.line,nav,.options{display:flex;align-items:center;gap:7px}
+button,select,a{font:inherit;color:inherit;cursor:pointer;background:none;border:none;text-decoration:none;padding:0}
+.enter{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);background:#c2fff3;color:#023f52;width:min(76%,330px);height:56px;border-radius:40px;justify-content:center;gap:30px;font-weight:bold;box-shadow:0 0 36px #3ce6cf40}
+.shell{max-width:520px;background:#f0f7f9;display:flex;flex-direction:column}
+header,nav{background:white;padding:10px 18px;flex-shrink:0}
+header img{width:54px;margin-left:-9px}
+header{font-weight:bold;font-size:19px}
+header small{font-size:10px;letter-spacing:.1em}
+em{margin-left:auto;font:12px sans-serif;background:#fff3d8;color:#94600a;border-radius:14px;padding:5px 9px}
+article{padding:0 19px;overflow:auto;flex:1}
+.line,nav{justify-content:space-between}
+.line{margin:17px 0 10px}
+select{font-weight:bold;font-size:17px}
+section,.row,.metrics,.options{background:white;border-radius:20px;padding:18px;margin:14px 0}
+.hero{position:relative;padding:24px;min-height:180px}
+.hero small{color:#ccffff;letter-spacing:.14em}
+h2{font-size:29px;margin:9px 0 24px}
+a{background:white;color:#004965;border-radius:40px;font-size:14px;padding:11px 17px;width:fit-content;font-weight:bold}
+h3{margin:6px 0}
+small,footer,p{color:#587582}
+p{line-height:1.9}
+.line button,section button,.active{color:#007b83}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#e5eff0;padding:0;overflow:hidden}
+.metrics button{display:block;background:white;text-align:left;padding:15px 18px;font-size:12px}
+.metrics small{display:block;font-size:14px;margin-bottom:5px}
+strong{font-size:25px;font-weight:600}
+.row{width:100%;gap:12px;font-size:14px}
+.row svg:last-child{margin-left:auto}
+footer{text-align:center;font-size:11px;margin:18px 0}
+nav{padding:13px 8% max(13px,env(safe-area-inset-bottom));color:#6e8794}
+nav button{flex-direction:column;font-size:12px;min-width:44px}
+.options{padding:5px}
+.options button{flex:1;justify-content:center;padding:10px 0;font-size:13px;border-radius:18px}
+.on{background:#007e89;color:white}
+@media(min-width:600px){body:has(.shell){background:radial-gradient(ellipse at top,#146e82,#02182f)}}
+.title p{color:#efffff;text-shadow:0 1px 5px #003653}.title{background:radial-gradient(ellipse,#02335455,transparent 72%)}
+.shark,.flash,.ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.intro .sea{opacity:.36}
+.intro:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#00384a77,transparent 70%)}
+.skip{position:absolute;right:18px;top:max(20px,env(safe-area-inset-top));padding:8px 14px;border-radius:40px;background:#002f49a6;border:1px solid #ffffff60;font-size:13px}
+.title{top:43%;background:none}
+.seal{margin:auto;width:min(46vw,23vh,196px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff 45%,#cff6fa 85%);box-shadow:0 0 0 5px #ffffff32,0 0 0 6px #cffaff99,0 16px 60px #00294880,0 0 40px #83ffff88;animation:rise .7s .32s both}
+.seal img{width:123%;max-width:none;grid-area:1/1;justify-self:center;filter:drop-shadow(0 4px 3px #02658530);transform:translateY(-2%)}
+.title h1{margin:4vh 0 1vh;font-weight:900}
+h1 span{display:inline-block;animation:pop .65s both}
+.title b,.title p,.enter{animation:rise .65s .62s both}
+.flash{background:#dfffff;animation:light .68s both}
+.ring{margin:auto;width:25vmin;height:25vmin;border:3px solid #cff;border-radius:50%;box-shadow:0 0 12px white,inset 0 0 18px #aff;animation:burst .9s both}
+header img{width:72px;margin:-8px -8px -8px -12px}
+@keyframes pop{0%{opacity:0;transform:scale(.15) translateY(80px)}48%{opacity:1;transform:scale(1.22) translateY(-6px)}72%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes rise{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+@keyframes light{from{opacity:.96}to{opacity:0}}
+@keyframes burst{from{transform:scale(.2);opacity:1}to{transform:scale(8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.intro *{animation:none!important}.flash,.ring,.skip{display:none}}
+@media(max-height:550px){.title{top:37%}.title p{margin-top:6px}.enter{bottom:4%;height:42px}}
+.seal{position:relative}.seal img{position:absolute;top:50%;left:50%;transform:translate(-50%,-52%)}
+.shoal{position:absolute;inset:0;width:100%;height:100%;animation:glide 3.65s both}
+@keyframes glide{0%,100%{opacity:0}15%,77%{opacity:1}}
+.title h1{width:min(93vw,63vh,620px);aspect-ratio:1578/482;position:relative;margin:3vh auto 1vh;filter:drop-shadow(0 4px 4px #001e49)}
+.title h1 img{position:absolute;inset:0;width:100%;height:100%;filter:url(#ink);animation:inkIn .72s both}
+@keyframes inkIn{0%{opacity:0;transform:translate(-6%,16%) scale(.78) rotate(-7deg)}60%{opacity:1;transform:scale(1.055)}100%{opacity:1;transform:none}}
+.title b,.hero small,header small,strong{font-family:Bahnschrift,'Arial Narrow',sans-serif;font-weight:600}
+header,h2,h3,.enter{font-family:STXingkai,'Xingkai SC',KaiTi,serif}
+header{font-size:24px;white-space:nowrap}
+h2{font-size:34px}
+h3{font-size:22px;color:#005977}
+.enter{font-size:21px;background:linear-gradient(115deg,#d2fffe,#8bf1ed 72%,#ffe596)}
+.title b{color:#ffe497;letter-spacing:.65em}
+strong{font-size:29px;font-style:italic;color:#005072}
+@media(max-width:365px){header small{display:none}}
+@media(prefers-reduced-motion:reduce){.title h1 img{animation:none}}
+.shoal{animation-duration:4.45s}.swim .sea{opacity:.14}.swim{background:radial-gradient(ellipse at 50% 44%,#45d6dc,#075582 43%,#00152e 82%)}
+.swim .sea{opacity:.06}.shoal{animation-duration:4.3s}
+.shell h2,.shell h3,.enter{font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-weight:700;letter-spacing:.04em}
+.hero:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:linear-gradient(90deg,#032940ed,rgba(3,41,64,.65) 54%,transparent)}
+.hero h2{font-size:31px;letter-spacing:.09em}
+.hero small{font-size:13px;color:#dcffff}
+.location{min-width:0;font-size:17px;font-weight:bold;max-width:85%}
+.location span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#11384c}
+.location svg{flex:none}
+.shell h3{overflow-wrap:anywhere}
+.setup form{padding:clamp(18px,4vh,42px) 24px;overflow:auto}
+.setup h2{font-size:clamp(21px,6vw,27px);margin:12px 0 0}
+.setup p{font-size:14px;margin:8px 0 20px}
+.place,.primary,.setup input{border-radius:15px;width:100%;padding:14px 17px;border:1px solid #d5e6ec;background:white;justify-content:space-between;margin-bottom:10px;text-align:left;font-weight:600}
+.place small{display:block;margin-top:4px;font-weight:400}
+.place[aria-pressed=true]{border-color:#008189;background:#ddf7f6;color:#006f78}
+.setup input{font:16px sans-serif;outline-color:#008189}
+.primary,.next{background:#006d78;color:white;justify-content:center}
+.primary{margin-top:9px}
+.primary:disabled{background:#d4e2e7;color:#486372;cursor:default}
+.cancel{margin:8px auto}
+.guide{background:linear-gradient(120deg,#052c48,#075767);color:white;border-radius:18px;margin:6px 14px 10px;padding:16px 18px;max-height:40vh;overflow:auto;flex-shrink:0}
+.guide div{display:flex;justify-content:space-between;align-items:center}
+.guide p{color:#d7f4f7;font-size:14px;line-height:1.65;margin:9px 0}
+.guide button{font-size:14px;padding:5px}
+.guide .next{background:#b5fff1;color:#07374a;border-radius:22px;padding:8px 15px;font-weight:bold}
