@@ -165,6 +165,7 @@ node scripts\check-package.mjs
 - 三维海图（纯静态演示）：https://marine-eye-yc5z6ejvpmh.qoder.website/
 - 手机端页面：https://marine-eye-yc5z6ejvpmh.qoder.website/m/index.html
 - 安卓 APK 壳（`marine-app/capacitor.config.json` 的 `server.url`）加载的就是上面这个手机端地址。
+- 安卓 APK 下载：https://github.com/iridescent2026/marine_eye/releases/latest/download/MarineEye.apk （站点镜像：https://marine-eye-yc5z6ejvpmh.qoder.website/download/MarineEye.apk ）；Windows 安装包：https://github.com/iridescent2026/marine_eye/releases/latest/download/MarineEye-Setup.exe
 
 站点没有后端：三维海图的接口数据是提前生成好的静态文件（`demo-data/`），由 `scripts/build_static_demo.py` 生成，预生成哪些时间帧、深度层、等值面阈值见 `scripts/static-demo-plan.json`。构建产物在 `build/static-demo/site/`，可直接上传任意静态托管（当前托管在 Qoder Sites）。
 

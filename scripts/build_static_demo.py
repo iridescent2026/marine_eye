@@ -216,7 +216,7 @@ def main() -> int:
         os.path.join(SITE, "static", "regions"),
     )
 
-    # 移动端
+    # 手机端
     app_dir = os.path.join(ROOT, "marine-app")
     app_vite = os.path.join(app_dir, "node_modules", "vite", "bin", "vite.js")
     if not os.path.isfile(app_vite):
@@ -230,6 +230,14 @@ def main() -> int:
         if os.path.isfile(path):
             raw = open(path, "rb").read()
             write_file(path, shrink_png(raw))
+
+    # 可选：把从 Release 下下来的 APK 放到 build/static-demo/MarineEye.apk，
+    # 站点会顺带提供国内更稳的镜像下载 /download/MarineEye.apk
+    apk_src = os.path.join(BUILD, "MarineEye.apk")
+    if os.path.isfile(apk_src):
+        os.makedirs(os.path.join(SITE, "download"), exist_ok=True)
+        shutil.copyfile(apk_src, os.path.join(SITE, "download", "MarineEye.apk"))
+        print("[demo] 已附 APK 镜像下载：/download/MarineEye.apk")
 
     # ---------- 8. 自检 ----------
     required = [
