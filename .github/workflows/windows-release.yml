@@ -93,7 +93,8 @@ jobs:
             choco install innosetup -y --no-progress 2>&1 | tee -a build.log
             ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
           fi
-          "$ISCC" "/DAppVersion=${{ steps.ver.outputs.version }}" "desktop\\marine-eye.iss" 2>&1 | tee -a build.log
+          # Git Bash 会把 /DAppVersion=... 当成路径改写，关掉 MSYS 参数路径转换再传给 ISCC
+          MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL="*" "$ISCC" "/DAppVersion=${{ steps.ver.outputs.version }}" "desktop\\marine-eye.iss" 2>&1 | tee -a build.log
 
       - name: 发布到 GitHub Release（固定资产名，覆盖同名旧包）
         env:

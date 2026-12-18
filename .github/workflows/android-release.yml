@@ -124,15 +124,21 @@ jobs:
           cp marine-app/android/app/build/outputs/apk/release/app-release.apk dist/android/MarineEye.apk
           ls -l dist/android/MarineEye.apk
           AAPT2="$ANDROID_HOME/build-tools/35.0.0/aapt2"
-          BADGING=$("$AAPT2" dump badging dist/android/MarineEye.apk | head -3)
-          echo "$BADGING"
+          [ -x "$AAPT2" ] || { echo "::error::找不到 aapt2：$AAPT2"; exit 1; }
+          # 不用 `| head`（pipefail 下 aapt2 写满管道会 141 退出），整段读进变量再截前几行
+          BADGING=$("$AAPT2" dump badging dist/android/MarineEye.apk 2>&1)
+          echo "$BADGING" | sed -n '1,4p' | tee -a build.log
           VERSION="${{ steps.ver.outputs.version }}"
           IFS=. read -r MA MI PA <<< "$VERSION"
           CODE=$((10#$MA * 10000 + 10#$MI * 100 + 10#$PA))
-          echo "$BADGING" | grep -q "package: name='com.marineeye.app' versionCode='$CODE' versionName='$VERSION'" \
-            || { echo "::error::APK 包名/版本号不对：期望 com.marineeye.app / $CODE / $VERSION"; exit 1; }
-          echo "$BADGING" | grep -q "application-label:'智海渔图'" \
-            || { echo "::error::APK 应用名不是「智海渔图」"; exit 1; }
+          if ! grep -q "package: name='com.marineeye.app' versionCode='$CODE' versionName='$VERSION'" <<< "$BADGING"; then
+            echo "$BADGING" | tee -a build.log > /dev/null
+            echo "::error::APK 包名/版本号不对：期望 com.marineeye.app / $CODE / $VERSION"; exit 1
+          fi
+          if ! grep -q "application-label:'智海渔图'" <<< "$BADGING"; then
+            echo "$BADGING" | tee -a build.log > /dev/null
+            echo "::error::APK 应用名不是「智海渔图」"; exit 1
+          fi
 
       - name: 发布到 GitHub Release（覆盖同名旧包）
         env:
