@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import useCesiumAPI from './useCesiumAPI';
+import { rasterUrl } from '../lib/demoMode';
 
 export function useOceanField() {
   const api = useCesiumAPI();
@@ -41,7 +42,7 @@ export function useOceanField() {
     if (!api || !regionBounds) return;
 
     api.loadRaster({
-      url: `/api/raster?variable=${variable}&time_index=${timeIndex}&depth_index=${depthIndex}&region=${region}`,
+      url: rasterUrl(variable, timeIndex, depthIndex, region),
       west: regionBounds.lon_min,
       south: regionBounds.lat_min,
       east: regionBounds.lon_max,

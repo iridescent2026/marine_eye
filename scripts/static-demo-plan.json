@@ -1,0 +1,18 @@
+{
+  "sample_point": { "lat": 29.93, "lon": 122.06 },
+  "raster_variables": ["temperature", "salinity", "chlorophyll", "oxygen", "wave"],
+  "temperature_times": [0, 33, 66, 99, 132, 165, 198, 231, 264, 297, 330, 363],
+  "temperature_depths": [0, 15, 30],
+  "single_time": 180,
+  "vector_times": [0, 182, 363],
+  "vectors": ["current", "wind"],
+  "profile_variables": ["temperature", "salinity", "chlorophyll", "oxygen", "wave"],
+  "volume_variable": "temperature",
+  "volume_shape": "31,189,141",
+  "isosurfaces": {
+    "temperature": [8, 12, 15, 18, 22, 26],
+    "salinity": [35, 35.5],
+    "chlorophyll": [3],
+    "oxygen": [180, 200]
+  }
+}

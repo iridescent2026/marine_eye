@@ -30,6 +30,13 @@ bgc_desc.json
 bgc_desc2.json
 phy_desc.json
 
+# --- 桌面版构建产物 ---
+dist/
+build/
+
 # --- 系统 ---
 .DS_Store
 Thumbs.db
+
+# Qoder Sites 本地描述符
+*.qoder.site

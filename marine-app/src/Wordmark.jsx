@@ -14,6 +14,6 @@ export default function Wordmark(){
     <feColorMatrix in="SourceGraphic" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 8 0 0 0 -5.4" result="gold"/>
     <feComposite in="blue" in2="gold" operator="over"/>
   </filter></svg>
-  {cuts.map((cut,i)=><img key={i} alt="" src="/brush.png" style={{clipPath:'polygon('+cut+')',transformOrigin:(14+i*24)+'% 55%',animationDelay:i*.15+'s'}}/>)}
+  {cuts.map((cut,i)=><img key={i} alt="" src="brush.png" style={{clipPath:'polygon('+cut+')',transformOrigin:(14+i*24)+'% 55%',animationDelay:i*.15+'s'}}/>)}
  </h1>
 }

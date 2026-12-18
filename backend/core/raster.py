@@ -10,8 +10,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from . import config
+from .paths import data_dir
 
-RASTER_DIR = Path(__file__).resolve().parents[2] / "tiles" / "raster"
+RASTER_DIR = Path(data_dir("tiles", "raster"))
 
 
 def _cache_key(variable, time_index, depth_index, region):

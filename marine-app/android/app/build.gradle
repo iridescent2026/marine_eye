@@ -1,0 +1,83 @@
+apply plugin: 'com.android.application'
+
+// 版本号唯一来源：仓库根 package.json（与 Windows 安装包、/api/health 同一处）
+def appVersionName = "0.0.0"
+def appVersionCode = 1
+try {
+    def pkgFile = new File(rootProject.projectDir, "../../package.json")
+    def pkg = new groovy.json.JsonSlurper().parseText(pkgFile.text)
+    appVersionName = pkg.version.toString()
+    def parts = appVersionName.tokenize('.').collect { (it.replaceAll(/[^0-9]/, '') ?: '0') as int }
+    appVersionCode = (parts[0] ?: 0) * 10000 + ((parts.size() > 1 ? parts[1] : 0) ?: 0) * 100 + ((parts.size() > 2 ? parts[2] : 0) ?: 0)
+    logger.lifecycle("MarineEye version: ${appVersionName} (${appVersionCode})")
+} catch (Exception e) {
+    logger.warn("package.json 读取失败，版本号退回默认: ${e}")
+}
+
+// 签名：配置了 ANDROID_KEYSTORE_PATH 就用正式 keystore（以后换版本能覆盖安装、不丢本机数据）；
+// 没配置时退回 debug 签名（同样能装，但换了构建机签名就变，升级要先卸载）
+def releaseKeystore = System.getenv("ANDROID_KEYSTORE_PATH")
+
+android {
+    namespace "com.marineeye.app"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.marineeye.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode appVersionCode
+        versionName appVersionName
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (releaseKeystore) {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig releaseKeystore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

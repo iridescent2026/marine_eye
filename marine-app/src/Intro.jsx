@@ -13,7 +13,7 @@ export default function Intro({enter}){
   {!ready?<Shoal finish={finish}/>:<>
     
     <div className="title">
-      <div className="seal"><img src="/logo.png" alt="智海渔图标志"/></div>
+      <div className="seal"><img src="logo.png" alt="智海渔图标志"/></div>
       <Wordmark/>
       <b>MARINE EYE</b><p>无人船巡测 · 海洋预测 · 智慧养殖</p>
     </div>

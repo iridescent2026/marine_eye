@@ -1,3 +1,5 @@
 dist/
 *.png
 !public/*.png
+!assets/*.png
+!android/app/src/main/res/**/*.png

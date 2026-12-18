@@ -5,14 +5,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from backend.api.routers import config, fishery, isoexport, profile, raster, times, vector, volume, weather
+from backend.core import paths
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-TILES_DIR = os.path.normpath(os.path.join(BASE_DIR, "..", "tiles"))
-STATIC_DIR = os.path.join(BASE_DIR, "static")
+STATIC_DIR = paths.resource_dir("backend", "static")
+TILES_DIR = paths.data_dir("tiles")
+FRONTEND_DIR = paths.frontend_dist()
+MOBILE_DIR = paths.mobile_dist()
+APP_VERSION = paths.app_version()
 os.makedirs(TILES_DIR, exist_ok=True)
 os.makedirs(STATIC_DIR, exist_ok=True)
 
-app = FastAPI(title="Marine Eye API", version="1.0.0")
+app = FastAPI(title="Marine Eye API", version=APP_VERSION)
 
 app.add_middleware(
     CORSMiddleware,
@@ -32,10 +35,24 @@ app.include_router(weather.router, prefix="/api", tags=["weather"])
 app.include_router(vector.router, prefix="/api", tags=["vector"])
 app.include_router(fishery.router, prefix="/api", tags=["fishery"])
 
+
+@app.get("/api/health")
+def health():
+    """启动器与打包自检用的健康检查。"""
+    return {"status": "ok", "version": APP_VERSION, "ui": bool(FRONTEND_DIR), "mobile": bool(MOBILE_DIR)}
+
+
 app.mount("/tiles", StaticFiles(directory=TILES_DIR, check_dir=True), name="tiles")
 app.mount("/static", StaticFiles(directory=STATIC_DIR, check_dir=True), name="static")
 
+if MOBILE_DIR:
+    # 移动端前端（marine-app 构建产物）挂在 /m/，APK 壳与手机浏览器都访问这里
+    app.mount("/m", StaticFiles(directory=MOBILE_DIR, html=True), name="mobile")
 
-@app.get("/")
-def root():
-    return {"message": "Marine Eye FastAPI Server Running"}
+if FRONTEND_DIR:
+    # 桌面版 / 生产模式：同一个端口同时托管前端页面（frontend/dist）
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="webui")
+else:
+    @app.get("/")
+    def root():
+        return {"message": "Marine Eye FastAPI Server Running"}

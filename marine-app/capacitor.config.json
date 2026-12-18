@@ -1,0 +1,11 @@
+{
+  "appId": "com.marineeye.app",
+  "appName": "智海渔图",
+  "webDir": "dist",
+  "server": {
+    "url": "https://marine-eye-yc5z6ejvpmh.qoder.website/m/index.html",
+    "allowNavigation": [
+      "marine-eye-yc5z6ejvpmh.qoder.website"
+    ]
+  }
+}

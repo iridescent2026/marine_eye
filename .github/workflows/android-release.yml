@@ -1,0 +1,173 @@
+name: 打包并发布安卓 APK（智海渔图移动端）
+
+# 说明：APK 是 Capacitor 壳，加载 marine-app/capacitor.config.json 里 server.url 指向的线上地址。
+# 顺序是「先部署站点拿到 https 地址 → 填进 server.url → 再出 APK」；占位地址会在这里直接拦下。
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: ${{ runner.temp }}/android-sdk
+      ANDROID_SDK_ROOT: ${{ runner.temp }}/android-sdk
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: 读取 package.json 版本号（唯一来源）
+        id: ver
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "本次构建版本：$VERSION（tag v$VERSION）"
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ] && [ "${GITHUB_REF_NAME:-}" != "v$VERSION" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} 与 package.json 的版本 $VERSION 不一致：先改 package.json 再推 tag"
+            exit 1
+          fi
+
+      - name: 校验 APK 要加载的线上地址（先上线再出包）
+        run: |
+          set -euo pipefail
+          URL=$(node -p "require('./marine-app/capacitor.config.json').server.url")
+          echo "APK server.url = $URL"
+          case "$URL" in
+            https://REPLACE-ME*)
+              echo "::error::marine-app/capacitor.config.json 里还是占位地址：先把线上地址填进去（cd marine-app && npm run site-url https://你的域名/m/）"
+              exit 1
+              ;;
+            https://*) ;;
+            *) echo "::error::server.url 必须是 https 地址（Android 默认禁止明文 http）"; exit 1 ;;
+          esac
+
+      - name: 安装 Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: marine-app/package-lock.json
+
+      - name: 安装 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: 安装 Android 命令行工具（sdkmanager）
+        run: |
+          set -euo pipefail
+          # ubuntu-latest 不再预装 Android cmdline-tools，这里从 dl.google.com 拉一份到 $RUNNER_TEMP
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL --retry 3 -o /tmp/cmdline-tools.zip \
+            "https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip"
+          unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+          rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" 2>&1 | tee -a build.log | tail -3
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+      - name: 构建前端并同步进安卓工程
+        run: |
+          set -euo pipefail
+          cd marine-app
+          npm ci 2>&1 | tee -a ../build.log
+          npm run build 2>&1 | tee -a ../build.log
+          npx cap sync android 2>&1 | tee -a ../build.log
+
+      - name: 配置签名（有 Secrets 用正式 keystore，没有就用 debug 签名）
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "用仓库 Secrets 里的正式 keystore 签名（以后升级可覆盖安装）"
+          else
+            echo "::warning::没有配置 ANDROID_KEYSTORE_BASE64 secret，本次用 debug 签名：能装，但以后换构建机出的包覆盖安装前要先卸载"
+          fi
+
+      - name: 编译 APK
+        run: |
+          set -euo pipefail
+          cd marine-app/android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee -a ../../build.log
+          ls -l app/build/outputs/apk/release/
+
+      - name: 收集产物并核对包名 / 版本号
+        run: |
+          set -euo pipefail
+          mkdir -p dist/android
+          cp marine-app/android/app/build/outputs/apk/release/app-release.apk dist/android/MarineEye.apk
+          ls -l dist/android/MarineEye.apk
+          AAPT2="$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          BADGING=$("$AAPT2" dump badging dist/android/MarineEye.apk | head -3)
+          echo "$BADGING"
+          VERSION="${{ steps.ver.outputs.version }}"
+          IFS=. read -r MA MI PA <<< "$VERSION"
+          CODE=$((10#$MA * 10000 + 10#$MI * 100 + 10#$PA))
+          echo "$BADGING" | grep -q "package: name='com.marineeye.app' versionCode='$CODE' versionName='$VERSION'" \
+            || { echo "::error::APK 包名/版本号不对：期望 com.marineeye.app / $CODE / $VERSION"; exit 1; }
+          echo "$BADGING" | grep -q "application-label:'智海渔图'" \
+            || { echo "::error::APK 应用名不是「智海渔图」"; exit 1; }
+
+      - name: 发布到 GitHub Release（覆盖同名旧包）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.ver.outputs.tag }}"
+          ASSET="dist/android/MarineEye.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" --clobber
+          else
+            gh release create "$TAG" "$ASSET" \
+              --title "智海渔图 $TAG" \
+              --notes "安卓 APK MarineEye.apk：下载安装即可。" \
+              || gh release upload "$TAG" "$ASSET" --clobber
+          fi
+
+      # 未登录访客读不了 Actions 日志（403），失败时把构建日志推到 ci-android-log 分支，本机 git fetch 就能看
+      - name: 失败时把构建日志推到 ci-android-log 分支
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LOG_DIR="$RUNNER_TEMP/ci-android-log"
+          mkdir -p "$LOG_DIR"
+          {
+            echo "# 安卓 APK 构建失败"
+            echo ""
+            echo "- run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- ref: ${GITHUB_REF_TYPE:-} ${GITHUB_REF_NAME:-} @ ${GITHUB_SHA}"
+            echo ""
+            echo '```'
+            if [ -f build.log ]; then tail -n 300 build.log; else echo "(build.log 还没有内容：失败发生在第一个记录日志的步骤之前)"; fi
+            echo '```'
+          } > "$LOG_DIR/android-build-fail.md"
+          cd "$LOG_DIR"
+          git init -q -b ci-android-log
+          git add android-build-fail.md
+          git -c user.name="ci-android-log" -c user.email="ci-android-log@users.noreply.github.com" commit -q -m "android-build-fail: run ${GITHUB_RUN_ID}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci-android-log

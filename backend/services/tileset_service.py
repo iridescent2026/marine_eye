@@ -11,13 +11,12 @@ from backend.isoGeometry.marching import run_marching_cubes_ecef
 from backend.isoExport.gltf_export import export_glb
 from backend.isoExport.b3dm_export import glb_to_b3dm
 from backend.isoExport.tileset import build_tileset
+from backend.core.paths import data_dir
 
-BASE_URL = "http://localhost:5002"
 CACHE_VERSION = "marine_eye_v3"
 
-BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-PROJECT_ROOT = os.path.abspath(os.path.join(BACKEND_DIR, ".."))
-TILES_ROOT = os.path.join(PROJECT_ROOT, "tiles")
+# 相对路径：开发时走 Vite 代理、桌面版和网页同源，都不再写死 5002 端口
+TILES_ROOT = data_dir("tiles")
 
 
 def to_py(obj: Any):
@@ -36,8 +35,8 @@ def make_tileset_key(time_index, iso_value, variable, region):
 def _build_result(key, glb_path, b3dm_path, tileset_path, cached):
     return {
         "cache_key": key,
-        "tileset_url": f"{BASE_URL}/tiles/{key}/tileset.json",
-        "b3dm_url": f"{BASE_URL}/tiles/{key}/iso.b3dm",
+        "tileset_url": f"/tiles/{key}/tileset.json",
+        "b3dm_url": f"/tiles/{key}/iso.b3dm",
         "cached": cached,
         "paths": {"glb": glb_path, "b3dm": b3dm_path, "tileset": tileset_path},
     }

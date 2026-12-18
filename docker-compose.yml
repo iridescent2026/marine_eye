@@ -1,0 +1,19 @@
+# 智海渔图公网部署：docker compose up -d --build
+# 前面建议挂一层 Caddy / Nginx 做 HTTPS（见 README「公网部署」一节）
+services:
+  marine-eye:
+    build: .
+    image: marine-eye:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5002:5002"
+    volumes:
+      - marine-eye-data:/data
+    environment:
+      - MARINE_EYE_DATA_DIR=/data
+      # 可选：和风天气密钥（不配就用模拟数据）
+      - QW_API_KEY=${QW_API_KEY:-}
+      - QW_API_HOST=${QW_API_HOST:-mk59ffbngj.re.qweatherapi.com}
+
+volumes:
+  marine-eye-data:

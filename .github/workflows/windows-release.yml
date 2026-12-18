@@ -1,0 +1,137 @@
+name: 打包并发布 Windows 安装包
+
+# 两种触发：
+# 1. 在 Actions 页手动点「Run workflow」（不需要本地装任何工具链）
+# 2. 推一个 v<版本> 的 tag（tag 必须与 package.json 的 version 一致）
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: 读取 package.json 版本号（唯一来源）
+        id: ver
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "本次构建版本：$VERSION（tag v$VERSION）"
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ] && [ "${GITHUB_REF_NAME:-}" != "v$VERSION" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} 与 package.json 的版本 $VERSION 不一致：先改 package.json 再推 tag"
+            exit 1
+          fi
+
+      - name: 安装 Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 构建前端（Vite + Cesium）
+        run: |
+          set -euo pipefail
+          cd frontend
+          npm ci --legacy-peer-deps 2>&1 | tee -a ../build.log
+          npm run build 2>&1 | tee -a ../build.log
+
+      - name: 构建移动端前端（marine-app，挂在 /m/）
+        run: |
+          set -euo pipefail
+          cd marine-app
+          npm ci 2>&1 | tee -a ../build.log
+          npm run build 2>&1 | tee -a ../build.log
+
+      - name: 安装 Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: 安装后端依赖与 PyInstaller
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip 2>&1 | tee -a build.log
+          python -m pip install -r requirements-win313.txt pyinstaller 2>&1 | tee -a build.log
+
+      - name: 打包可执行目录（PyInstaller onedir）
+        run: |
+          set -euo pipefail
+          python desktop/build_exe.py 2>&1 | tee -a build.log
+
+      - name: 自检可执行目录（起服务 + 探接口 + 3D Tiles）
+        run: |
+          set -euo pipefail
+          node scripts/smoke-packaged.mjs dist/MarineEye/MarineEye.exe 2>&1 | tee -a build.log
+
+      - name: 编译安装包（Inno Setup）
+        run: |
+          set -euo pipefail
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          [ -f "$ISCC" ] || ISCC="/c/Program Files/Inno Setup 6/ISCC.exe"
+          if [ ! -f "$ISCC" ]; then
+            choco install innosetup -y --no-progress 2>&1 | tee -a build.log
+            ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          fi
+          "$ISCC" "/DAppVersion=${{ steps.ver.outputs.version }}" "desktop\\marine-eye.iss" 2>&1 | tee -a build.log
+
+      - name: 发布到 GitHub Release（固定资产名，覆盖同名旧包）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.ver.outputs.tag }}"
+          ASSET="dist/installer/MarineEye-Setup.exe"
+          ls -l "$ASSET"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" --clobber
+          else
+            gh release create "$TAG" "$ASSET" \
+              --title "智海渔图 $TAG" \
+              --notes "Windows 安装包 MarineEye-Setup.exe：双击安装即可（无需安装 Python / Node）。" \
+              || gh release upload "$TAG" "$ASSET" --clobber
+          fi
+
+      # 未登录访客读不了 Actions 日志（403），失败时把构建日志推到 ci-win-log 分支，本机 git fetch 就能看
+      - name: 失败时把构建日志推到 ci-win-log 分支
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LOG_DIR="$RUNNER_TEMP/ci-win-log"
+          mkdir -p "$LOG_DIR"
+          {
+            echo "# Windows 安装包构建失败"
+            echo ""
+            echo "- run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- ref: ${GITHUB_REF_TYPE:-} ${GITHUB_REF_NAME:-} @ ${GITHUB_SHA}"
+            echo ""
+            echo '```'
+            if [ -f build.log ]; then tail -n 300 build.log; else echo "(build.log 还没有内容：失败发生在第一个记录日志的步骤之前)"; fi
+            echo '```'
+          } > "$LOG_DIR/win-build-fail.md"
+          cd "$LOG_DIR"
+          git init -q -b ci-win-log
+          git add win-build-fail.md
+          git -c user.name="ci-win-log" -c user.email="ci-win-log@users.noreply.github.com" commit -q -m "win-build-fail: run ${GITHUB_RUN_ID}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci-win-log

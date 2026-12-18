@@ -12,7 +12,7 @@ export function Location({current,onClose}){
  const [index,set]=useState(current&&!sites.includes(current)?3:sites.indexOf(current))
  const [text,edit]=useState(sites.includes(current)?'':current)
  const name=index===3?text.trim():sites[index]
- return <main className="shell setup marine"><header><img src="/logo.png" alt=""/><div>智海渔图<small>MARINE EYE</small></div><em>地点设置</em></header>
+ return <main className="shell setup marine"><header><img src="logo.png" alt=""/><div>智海渔图<small>MARINE EYE</small></div><em>地点设置</em></header>
  <form onSubmit={e=>{
   e.preventDefault()
   if(!name)return

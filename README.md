@@ -134,6 +134,48 @@ marine-eye/
 
 > 生成物（`tiles/` 3D 切片缓存、`shots/` 截图、`frontend/dist/`、`node_modules/`）均不入库，运行后由程序按需生成。
 
+## Windows 安装包（桌面软件）
+
+下载最新安装包（固定链接，永远指向最新版）：
+
+**https://github.com/iridescent2026/marine_eye/releases/latest/download/MarineEye-Setup.exe**
+
+双击安装即可：装到当前用户目录、不弹管理员权限，电脑上不用装 Python / Node。安装后桌面会出现「智海渔图」图标，双击自动启动内置服务并打开独立应用窗口，关闭窗口即退出。运行缓存写在 `%LOCALAPPDATA%\MarineEye\tiles`。
+
+发版流程（维护者）：
+
+1. 改根目录 `package.json` 的 `version`（版本号唯一来源）。
+2. 推送到 GitHub 后，在 Actions 页打开「打包并发布 Windows 安装包」点 **Run workflow**；或推一个 `v<版本>` 的 tag（必须与 `package.json` 一致，否则直接失败）。
+3. 工作流依次：构建前端 → PyInstaller 打可执行目录 → 自检（起服务探接口与 3D Tiles）→ Inno Setup 编安装包 → 把 `MarineEye-Setup.exe` 挂到 GitHub Release。
+4. 失败时构建日志会推到 `ci-win-log` 分支的 `win-build-fail.md`（未登录读不了 Actions 日志）。
+
+本地构建与自检（可选）：
+
+~~~powershell
+npm.cmd --prefix frontend ci --legacy-peer-deps
+npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe -m pip install -r requirements-win313.txt pyinstaller
+.\.venv\Scripts\python.exe desktop\build_exe.py
+node scripts\smoke-packaged.mjs dist\MarineEye\MarineEye.exe
+node scripts\check-package.mjs
+~~~
+
+## 静态演示站（公网 HTTPS，无需服务器）
+
+- 三维海图（纯静态演示）：https://marine-eye-yc5z6ejvpmh.qoder.website/
+- 手机端页面：https://marine-eye-yc5z6ejvpmh.qoder.website/m/index.html
+- 安卓 APK 壳（`marine-app/capacitor.config.json` 的 `server.url`）加载的就是上面这个手机端地址。
+
+站点没有后端：三维海图的接口数据是提前生成好的静态文件（`demo-data/`），由 `scripts/build_static_demo.py` 生成，预生成哪些时间帧、深度层、等值面阈值见 `scripts/static-demo-plan.json`。构建产物在 `build/static-demo/site/`，可直接上传任意静态托管（当前托管在 Qoder Sites）。
+
+重建并更新线上站点：
+
+~~~powershell
+.\.venv\Scripts\python.exe scripts\build_static_demo.py
+~~~
+
+换线上地址（例如换了域名或托管）：在 `marine-app` 目录执行 `npm run site-url -- https://你的域名/m/`，提交后重新出 APK。静态托管不启用目录索引，APK 的 `server.url` 会写成 `/m/index.html`。
+
 ## 智海渔图移动端与 Windows 本地运行
 
 本项目基于 [stevenYe666/marine_eye](https://github.com/stevenYe666/marine_eye/tree/400560578f0a4c33f686bc574cbb55d854935944) 的代码快照。原项目权利归原作者所有。本仓库的 [MIT 许可](marine-app/LICENSE) 仅适用于新增移动端代码，不覆盖原前后端、品牌图像、第三方素材和数据。新增的独立移动端位于 marine-app，原三维海图位于 frontend，FastAPI 服务位于 backend。
