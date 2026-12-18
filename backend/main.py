@@ -2,6 +2,7 @@ import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.api.routers import config, fishery, isoexport, profile, raster, times, vector, volume, weather
@@ -46,13 +47,17 @@ app.mount("/tiles", StaticFiles(directory=TILES_DIR, check_dir=True), name="tile
 app.mount("/static", StaticFiles(directory=STATIC_DIR, check_dir=True), name="static")
 
 if MOBILE_DIR:
-    # 移动端前端（marine-app 构建产物）挂在 /m/，APK 壳与手机浏览器都访问这里
+    # 工作台主页面（marine-app）挂在 /m/，APK 壳与手机浏览器访问这里
     app.mount("/m", StaticFiles(directory=MOBILE_DIR, html=True), name="mobile")
 
 if FRONTEND_DIR:
-    # 桌面版 / 生产模式：同一个端口同时托管前端页面（frontend/dist）
-    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="webui")
-else:
-    @app.get("/")
-    def root():
-        return {"message": "Marine Eye FastAPI Server Running"}
+    # 三维海图挂在 /map/（frontend 构建时 base=/map/），根路径让给工作台主页面
+    app.mount("/map", StaticFiles(directory=FRONTEND_DIR, html=True), name="webui")
+
+
+@app.get("/")
+def root():
+    # 入口页 = 工作台主页面；再由主页面「进入可视化系统」进 /map/index.html
+    if MOBILE_DIR:
+        return RedirectResponse("/m/index.html")
+    return {"message": "Marine Eye FastAPI Server Running"}

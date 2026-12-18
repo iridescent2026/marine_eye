@@ -37,7 +37,7 @@ export default function Mobile(){
  <header><img src="logo.png" alt=""/><div>智海渔图<small>MARINE EYE</small></div><em>模拟演示</em><button aria-label="预警" onClick={()=>{setStep(-1);go(4)}}><Bell size={21}/></button></header>
  <article key={tab} data-page={tab}>
  <div className="line">{location}</div>
- {tab===0?<><section className="hero">{!custom&&<span className="station">A01</span>}<div><h2>三维海图</h2><a href={import.meta.env.DEV?'http://127.0.0.1:5173/':'/'}>进入可视化系统 <ArrowUpRight size={17}/></a></div></section>
+ {tab===0?<><section className="hero">{!custom&&<span className="station">A01</span>}<div><h2>三维海图</h2><a href={import.meta.env.DEV?'http://127.0.0.1:5173/':'/map/index.html'}>进入可视化系统 <ArrowUpRight size={17}/></a></div></section>
  {custom?empty:<><div className="line"><h3>无人船巡测</h3><button onClick={()=>{setStep(-1);go(1)}}>全部测点 <ChevronRight size={16}/></button></div>
  <small>A01 · 网箱东侧　09:30　水深 0.5 m</small>{metrics}
  <button className="row" onClick={()=>go(4)}><Bell color="#ffa43e" fill="#ffa43e"/>溶解氧趋势提醒<ChevronRight/></button></>}</>:<>

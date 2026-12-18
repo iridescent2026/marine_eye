@@ -81,25 +81,33 @@ async function main() {
     ok(health.mobile === true, '/api/health 报告移动端已挂载 (mobile:true)')
     ok(health.version === pkg.version, '应用版本号与 package.json 一致', `${health.version} vs ${pkg.version}`)
 
+    // 入口页：根路径重定向到 /m/index.html（工作台主页面）
     const indexRes = await fetch(`${base}/`)
     const html = await indexRes.text()
-    ok(indexRes.status === 200 && html.includes('智海渔图'), 'GET / 返回首页 HTML')
+    ok(
+      indexRes.status === 200 && indexRes.url.endsWith('/m/index.html') && html.includes('/m/assets/'),
+      'GET / 重定向到工作台主页面 /m/index.html'
+    )
 
-    const mobileRes = await fetch(`${base}/m/`)
+    const mobileRes = await fetch(`${base}/m/index.html`)
     const mobileHtml = await mobileRes.text()
     ok(
       mobileRes.status === 200 && mobileHtml.includes('/m/assets/'),
-      'GET /m/ 返回移动端页面（资源前缀 /m/）'
+      'GET /m/index.html 返回主页面（资源前缀 /m/）'
     )
     const mobileLogo = await fetch(`${base}/m/logo.png`)
     ok(mobileLogo.status === 200, 'GET /m/logo.png 200')
     await mobileLogo.body?.cancel()
 
-    const logo = await fetch(`${base}/logo.png`)
-    ok(logo.status === 200, 'GET /logo.png 200')
-
-    const cesium = await fetch(`${base}/cesium/Cesium.js`)
-    ok(cesium.status === 200, 'GET /cesium/Cesium.js 200（Cesium 静态资源已带入包内）')
+    // 三维海图挪到了 /map/（根路径留给工作台主页面）
+    const mapRes = await fetch(`${base}/map/index.html`)
+    const mapHtml = await mapRes.text()
+    ok(
+      mapRes.status === 200 && mapHtml.includes('/map/assets/') && mapHtml.includes('/map/cesium/'),
+      'GET /map/index.html 返回三维海图页（资源前缀 /map/）'
+    )
+    const cesium = await fetch(`${base}/map/cesium/Cesium.js`)
+    ok(cesium.status === 200, 'GET /map/cesium/Cesium.js 200（Cesium 静态资源已带入包内）')
     await cesium.body?.cancel()
 
     const times = await (await fetch(`${base}/api/times`)).json()

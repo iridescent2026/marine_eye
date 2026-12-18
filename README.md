@@ -162,9 +162,10 @@ node scripts\check-package.mjs
 
 ## 静态演示站（公网 HTTPS，无需服务器）
 
-- 三维海图（纯静态演示）：https://marine-eye-yc5z6ejvpmh.qoder.website/
-- 手机端页面：https://marine-eye-yc5z6ejvpmh.qoder.website/m/index.html
-- 安卓 APK 壳（`marine-app/capacitor.config.json` 的 `server.url`）加载的就是上面这个手机端地址。
+- 站点入口 = 工作台主页面（marine-app 当前版本）：https://marine-eye-yc5z6ejvpmh.qoder.website/
+- 三维海图（学长的 Cesium 页面，纯静态演示，从主页面「进入可视化系统」进入）：https://marine-eye-yc5z6ejvpmh.qoder.website/map/index.html
+- 旧地址兼容：https://marine-eye-yc5z6ejvpmh.qoder.website/m/index.html 仍能打开主页面
+- 安卓 APK 壳（`marine-app/capacitor.config.json` 的 `server.url`）加载的就是站点入口页；桌面版启动器打开的是同源的主页面 `/m/index.html`。
 - 安卓 APK 下载：https://github.com/iridescent2026/marine_eye/releases/latest/download/MarineEye.apk （站点镜像：https://marine-eye-yc5z6ejvpmh.qoder.website/download/MarineEye.apk ）；Windows 安装包：https://github.com/iridescent2026/marine_eye/releases/latest/download/MarineEye-Setup.exe
 
 站点没有后端：三维海图的接口数据是提前生成好的静态文件（`demo-data/`），由 `scripts/build_static_demo.py` 生成，预生成哪些时间帧、深度层、等值面阈值见 `scripts/static-demo-plan.json`。构建产物在 `build/static-demo/site/`，可直接上传任意静态托管（当前托管在 Qoder Sites）。
@@ -175,7 +176,7 @@ node scripts\check-package.mjs
 .\.venv\Scripts\python.exe scripts\build_static_demo.py
 ~~~
 
-换线上地址（例如换了域名或托管）：在 `marine-app` 目录执行 `npm run site-url -- https://你的域名/m/`，提交后重新出 APK。静态托管不启用目录索引，APK 的 `server.url` 会写成 `/m/index.html`。
+换线上地址（例如换了域名或托管）：在 `marine-app` 目录执行 `npm run site-url -- https://你的域名/`，提交后重新出 APK。静态托管不启用目录索引，APK 的 `server.url` 会写成 `/index.html`。
 
 ## 智海渔图移动端与 Windows 本地运行
 

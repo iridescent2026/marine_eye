@@ -59,7 +59,10 @@ ok(launcher.includes('MARINE_EYE_NO_WINDOW'), '启动器支持无窗口自检模
 ok(launcher.includes('MARINE_EYE_PORT'), '启动器支持固定端口（自检用）')
 ok(launcher.includes('proc.wait()') && launcher.includes('should_exit = True'), '关闭应用窗口后服务随之退出')
 ok(launcher.includes('base_url + "/m/index.html"'), '桌面版启动器打开主页面 /m/index.html（再由主页面进入三维海图）')
-ok(read('frontend/src/components/AppShell.jsx').includes('返回工作台') && read('frontend/src/components/AppShell.jsx').includes('href="/m/index.html"'), '三维海图顶栏有「返回工作台」入口')
+ok(read('frontend/src/components/AppShell.jsx').includes('返回工作台') && read('frontend/src/components/AppShell.jsx').includes('href="/"'), '三维海图顶栏有「返回工作台」入口（回根路径主页面）')
+ok(read('frontend/vite.config.js').includes("'/map/'"), '三维海图构建挂在 /map/（dev 仍为根）')
+ok(read('marine-app/vite.config.js').includes('MARINE_APP_BASE'), '移动端构建支持 MARINE_APP_BASE 切换根路径 / /m/')
+ok(read('marine-app/src/Mobile.jsx').includes("'/map/index.html'"), '主页面「进入可视化系统」指向 /map/index.html')
 const landscapeCss = read('marine-app/src/landscape.css')
 ok(landscapeCss.includes('(orientation: landscape)') && read('marine-app/src/main.jsx').includes("import './landscape.css'"), '移动端主页面有横屏适配样式并已引入')
 ok(landscapeCss.includes('grid-template-areas') && landscapeCss.includes('"hero  head"'), '横屏首页是左右两栏布局（主视觉 + 巡测数据）')
@@ -72,8 +75,9 @@ ok(buildExe.includes("os.path.join(ROOT, 'backend', 'static')"), 'backend/static
 ok(buildExe.includes('uvicorn.protocols.http.auto'), 'uvicorn 动态加载的模块已写进 hidden-import')
 
 // ---- 后端打包适配 ----
-ok(mainPy.includes('app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True)'), '后端同源托管前端页面')
+ok(mainPy.includes('app.mount("/map", StaticFiles(directory=FRONTEND_DIR, html=True)'), '三维海图挂在 /map/')
 ok(mainPy.includes('app.mount("/m", StaticFiles(directory=MOBILE_DIR, html=True)'), '后端把移动端前端挂在 /m/')
+ok(mainPy.includes('return RedirectResponse("/m/index.html")'), '根路径重定向到工作台主页面 /m/index.html')
 ok(mainPy.includes('@app.get("/api/health")'), '后端提供 /api/health')
 ok(!tilesetPy.includes('localhost:5002'), 'tileset_service 不再写死 localhost:5002')
 ok(tilesetPy.includes('tileset_url": f"/tiles/{key}/tileset.json"'), 'tileset_url 返回相对路径')
@@ -131,23 +135,24 @@ for (const api of [
 ok(mainJsx.includes('installDemoFetch()'), 'main.jsx 在渲染前安装静态演示 fetch 包装')
 ok(oceanHook.includes('rasterUrl('), '栅格图片地址走 rasterUrl（Cesium 不经过 fetch 包装）')
 ok(
-  demoBuild.includes('VITE_STATIC_DEMO') &&
-    demoBuild.includes('"static-demo"') &&
-    demoBuild.includes('m/index.html') &&
+  demoBuild.includes('VITE_STATIC_DEMO') && demoBuild.includes('VITE_BASE="/map/"') &&
+    demoBuild.includes('MARINE_APP_BASE="/"') &&
+    demoBuild.includes('"map/index.html"') && demoBuild.includes('"m/index.html"') &&
     demoBuild.includes('demo-data'),
-  'build_static_demo.py 生成含 demo-data 与 m/index.html 的站点目录'
+  'build_static_demo.py：站点根=主页面、/map/=三维海图、/m/ 兼容旧入口、demo-data 预生成'
 )
 ok(
   /^https:\/\//.test(capCfg.server.url) && !capCfg.server.url.includes('REPLACE-ME') &&
     Array.isArray(capCfg.server.allowNavigation) &&
     capCfg.server.allowNavigation.includes(new URL(capCfg.server.url).host) &&
-    capCfg.server.url.endsWith('/m/index.html'),
-  `APK server.url 指向线上静态站手机页（${capCfg.server.url}）`
+    ['/index.html', '/m/index.html'].includes(new URL(capCfg.server.url).pathname),
+  `APK server.url 指向线上静态站主页面（${capCfg.server.url}）`
 )
 ok(
   readme.includes('https://marine-eye-yc5z6ejvpmh.qoder.website/') &&
+    readme.includes('marine-eye-yc5z6ejvpmh.qoder.website/map/index.html') &&
     readme.includes('scripts/build_static_demo.py'),
-  'README 写明静态演示站地址与重建命令'
+  'README 写明静态演示站地址（根=主页面，/map/=三维海图）与重建命令'
 )
 
 console.log(fails === 0 ? '\n[check-package] PASS' : `\n[check-package] FAIL (${fails})`)

@@ -203,9 +203,11 @@ def main() -> int:
     frontend_vite = os.path.join(frontend_dir, "node_modules", "vite", "bin", "vite.js")
     if not os.path.isfile(frontend_vite):
         raise RuntimeError("frontend/node_modules 不完整：先在 frontend 目录执行 npm ci --legacy-peer-deps")
-    env = dict(os.environ, VITE_STATIC_DEMO="1")
+    # 三维海图挂在 /map/（frontend 构建默认 base=/map/，这里显式再指定一次）
+    map_site = os.path.join(SITE, "map")
+    env = dict(os.environ, VITE_STATIC_DEMO="1", VITE_BASE="/map/")
     subprocess.check_call(
-        [node, frontend_vite, "build", "--outDir", SITE, "--emptyOutDir"],
+        [node, frontend_vite, "build", "--outDir", map_site, "--emptyOutDir"],
         cwd=frontend_dir,
         env=env,
     )
@@ -216,20 +218,32 @@ def main() -> int:
         os.path.join(SITE, "static", "regions"),
     )
 
-    # 手机端
+    # 工作台主页面（marine-app）放站点根：打开站点根路径就是主页面，再由主页面进入 /map/ 的三维海图
     app_dir = os.path.join(ROOT, "marine-app")
     app_vite = os.path.join(app_dir, "node_modules", "vite", "bin", "vite.js")
     if not os.path.isfile(app_vite):
         raise RuntimeError("marine-app/node_modules 不完整：先在 marine-app 目录执行 npm ci")
-    subprocess.check_call([node, app_vite, "build"], cwd=app_dir)
-    mobile_dst = os.path.join(SITE, "m")
-    shutil.copytree(os.path.join(app_dir, "dist"), mobile_dst)
-    # 移动端大背景图同样压成调色板 PNG（原图 4 MB+，压完 ~0.3 MB）
+    env_app = dict(os.environ, MARINE_APP_BASE="/")
+    subprocess.check_call([node, app_vite, "build"], cwd=app_dir, env=env_app)
+    app_dist = os.path.join(app_dir, "dist")
+    for name in os.listdir(app_dist):
+        src = os.path.join(app_dist, name)
+        dst = os.path.join(SITE, name)
+        if os.path.isdir(src):
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+        else:
+            shutil.copyfile(src, dst)
+    # 大背景图同样压成调色板 PNG（原图 4 MB+，压完 ~0.3 MB）
     for name in ("brush.png", "coast.png", "ocean.png"):
-        path = os.path.join(mobile_dst, name)
+        path = os.path.join(SITE, name)
         if os.path.isfile(path):
-            raw = open(path, "rb").read()
-            write_file(path, shrink_png(raw))
+            write_file(path, shrink_png(open(path, "rb").read()))
+    # 兼容旧地址 /m/index.html（老 APK、旧链接）：页面里是根绝对路径，复制 html 与相对图即可
+    os.makedirs(os.path.join(SITE, "m"), exist_ok=True)
+    for name in ("index.html", "logo.png", "app.webmanifest", "brush.png", "coast.png", "ocean.png"):
+        src = os.path.join(SITE, name)
+        if os.path.isfile(src):
+            shutil.copyfile(src, os.path.join(SITE, "m", name))
 
     # 可选：把从 Release 下下来的 APK 放到 build/static-demo/MarineEye.apk，
     # 站点会顺带提供国内更稳的镜像下载 /download/MarineEye.apk
@@ -242,8 +256,10 @@ def main() -> int:
     # ---------- 8. 自检 ----------
     required = [
         "index.html",
-        "logo.png",
         "m/index.html",
+        "map/index.html",
+        "map/cesium/Cesium.js",
+        "logo.png",
         "demo-data/config.json",
         "demo-data/times.json",
         "demo-data/weather_now.json",
@@ -263,10 +279,12 @@ def main() -> int:
     missing = [rel for rel in required if not os.path.isfile(os.path.join(SITE, rel))]
     if missing:
         raise RuntimeError("站点缺文件：" + ", ".join(missing[:10]))
-    # 静态演示构建不应再残留后端接口调用（/api/ 字符串只应出现在 demoMode.js 的分支判断里）
-    index_html = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
-    if "/assets/" not in index_html:
-        raise RuntimeError("站点首页没有引用打包后的 assets")
+    root_html = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+    if "/assets/" not in root_html:
+        raise RuntimeError("站点首页（工作台主页面）没有引用打包后的 assets")
+    map_html = open(os.path.join(SITE, "map", "index.html"), encoding="utf-8").read()
+    if "/map/assets/" not in map_html or "/map/cesium/" not in map_html:
+        raise RuntimeError("三维海图页没有挂到 /map/ 下（检查 frontend 构建 base）")
 
     total = dir_size(SITE)
     print(f"[demo] 站点文件数 {sum(len(f) for _, _, f in os.walk(SITE))}，总大小 {total / 1e6:.1f} MB")
