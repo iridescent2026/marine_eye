@@ -94,11 +94,20 @@ export default function Mobile(){
   <button className="row" onClick={()=>go(4)}><Bell color="#ffa43e" fill="#ffa43e"/>溶解氧趋势提醒<ChevronRight/></button></>}</>:<>
   <h2 className="page-title">{tabs[tab]||'风险提醒'}</h2>
   {custom?(tab===3?<section><Compass/><h3>{name}</h3><p>自定义地点 · 暂未绑定设备</p></section>:empty):<>
-  {tab===1&&<><p>无人船 01　·　巡测完成 3 / 3</p><div className="options">{points.map((s,i)=><button key={s} className={point===i?'on':''} onClick={()=>pick(i)}>{s}</button>)}</div><p>09:{30+point*10}　·　采样深度 0.5 m</p>{metrics}
+  {tab===1&&<><p>无人船 01　·　巡测完成 3 / 3</p>
+  <div className="options tour-rail" style={{'--idx': point}}>
+    {points.map((s,i)=><button key={s} className={point===i?'on':''} onClick={()=>pick(i)}>{s}</button>)}
+    <input className="tour-slider" type="range" min="0" max="2" step="1" value={point}
+      aria-label="切换测点" onChange={e=>pick(Number(e.target.value))}/>
+  </div>
+  <p>09:{30+point*10}　·　采样深度 0.5 m</p>{metrics}
   <section className="cmp"><h3>三点对比</h3>
-  <table><thead><tr><th>指标</th>{points.map((s,i)=><th key={s} className={point===i?'on':''}>{s.slice(0,3)}</th>)}</tr></thead>
+  <table className="cmp-portrait"><thead><tr><th>指标</th>{points.map((s,i)=><th key={s} className={point===i?'on':''}>{s.slice(0,3)}</th>)}</tr></thead>
   <tbody>{labels.map((l,i)=><tr key={l}><th><button onClick={()=>{select(i);setStep(-1);go(2)}}>{l}<ChevronRight size={14}/></button></th>
   {values.map((v,j)=><td key={j} className={point===j?'on':''}>{v[i].toFixed(1)}</td>)}</tr>)}</tbody></table>
+  <table className="cmp-landscape"><thead><tr><th>测点</th>{labels.map((l,i)=><th key={l}><button onClick={()=>{select(i);setStep(-1);go(2)}}>{l}</button></th>)}</tr></thead>
+  <tbody>{points.map((s,j)=><tr key={s} className={point===j?'row-on':''}><th><button onClick={()=>pick(j)}>{s.slice(0,3)}</button></th>
+  {values[j].map((v,i)=><td key={i} className={point===j?'on':''}>{v.toFixed(1)}</td>)}</tr>)}</tbody></table>
   <p>点指标名称查看该指标的 30 天预测。</p></section></>}
   {tab===2&&<><p>波塞冬模型 · 未来 30 天趋势示意</p><div className="options">{labels.map((s,i)=><button key={s} className={metric===i?'on':''} onClick={()=>select(i)}>{s}</button>)}</div>
   <section className="chart"><h3>{labels[metric]}<span className="unit">{units[metric]}</span></h3><Trend series={series} unit={units[metric]} id="fg"/><Stats series={series} unit={units[metric]}/></section><p>示例曲线，尚未接入模型服务。</p></>}

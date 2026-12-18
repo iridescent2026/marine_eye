@@ -1,8 +1,15 @@
 /* 横屏主界面（桌面浏览器/安装版窗口、平板与手机横屏，窗口横向且宽 ≥ 560px 时生效；竖屏保持原样）
-   思路：顶栏横贯全宽，底部导航变成横向 dock，首页内容展开为「左侧三维海图主视觉 + 右侧巡测数据」两栏；
-   其余标签页（巡测/预测/档案/提醒）在居中宽栏里展示。所有 cqw 尺寸在这里换成 px / clamp，避免容器变宽后被放大。
-   阈值从 700 降到 560：预览面板 / 小窗口 / 手机横屏（通常 640–930 宽）也能进横屏布局。 */
+   思路：顶栏横贯全宽，底部导航变成横向 dock，首页内容展开为「左侧三维海图主视觉 + 右侧四块独立数据卡」；
+   巡测页在宽横屏（≥880px）下改为「左侧测点滑动栏 + 中间指标卡 + 右侧对比表（横纵轴互换）」三栏；
+   其余标签页（预测/档案/提醒）在居中宽栏里展示。所有 cqw 尺寸在这里换成 px / clamp，避免容器变宽后被放大。 */
 
+/* 竖屏默认：横屏专用控件先藏起来（DOM 里两份对比表，按屏幕方向切换显示） */
+.marine .cmp-landscape { display: none; }
+.marine .tour-slider { display: none; }
+
+/* ======================================================================
+   横屏通用（≥ 560px）
+   ====================================================================== */
 @media (orientation: landscape) and (min-width: 560px) {
   /* ---------- 外壳：顶栏 / 内容 / 引导 / 底部导航 ---------- */
   main.shell.marine:not(.setup) {
@@ -69,7 +76,7 @@
   .marine .metrics strong { font: 700 clamp(24px, 2.5vw, 40px) Arial, sans-serif; }
   .marine .metrics button { font-size: 14px; }
 
-  /* ---------- 首页（data-page=0）：左主视觉 + 右数据 ---------- */
+  /* ---------- 首页（data-page=0）：左主视觉 + 右四块独立数据卡 ---------- */
   .marine article[data-page="0"] {
     display: grid;
     grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
@@ -137,28 +144,57 @@
 
   .marine article[data-page="0"] > .hero + .line { margin-top: 2px; }
   .marine article[data-page="0"] > .hero + .line + small { font-size: 14px; margin-bottom: 4px; }
+
+  /* 四块独立数据卡：不再用整张烘焙图，各卡自定形状与配色，高度随内容不被裁切 */
   .marine article[data-page="0"] .metrics {
     margin: 10px 0 6px;
-    height: clamp(228px, 38dvh, 340px);
-    border-radius: 0;
+    height: auto;
+    min-height: 0;
+    padding: 0;
     gap: 12px;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    background: var(--sea) center 56% / 100% auto no-repeat;
-    mask-image: linear-gradient(transparent, #000 4%, #000 97%, transparent);
+    border-radius: 0;
+    background: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    mask-image: none;
+    overflow: visible;
   }
   .marine article[data-page="0"] .metrics button:nth-child(n) {
-    padding: 13px 6px 12px clamp(14px, 2.2vw, 28px);
-    background: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-content: center;
+    gap: 2px 8px;
+    min-height: clamp(104px, 15dvh, 138px);
+    padding: 14px 16px 12px 20px;
+    border-radius: 26px 12px 24px 14px;
+    background: linear-gradient(135deg, #1d5489 0%, #0f3c6a 55%, #0b3159 100%);
+    box-shadow: inset 0 0 0 1px #8feaff26, 0 10px 24px #001a3355;
     white-space: normal;
+    overflow: visible;
   }
-  .marine article[data-page="0"] .metrics button:nth-child(even) {
-    padding-left: clamp(10px, 1.6vw, 20px);
+  .marine article[data-page="0"] .metrics button:nth-child(1) { border-radius: 28px 12px 24px 14px; }
+  .marine article[data-page="0"] .metrics button:nth-child(2) { border-radius: 12px 28px 14px 24px; }
+  .marine article[data-page="0"] .metrics button:nth-child(3) {
+    border-radius: 24px 14px 28px 12px;
+    background: linear-gradient(135deg, #007a87 0%, #005b70 55%, #00475f 100%);
   }
-  .marine article[data-page="0"] .metrics small { font-size: clamp(13px, 1.1vw, 15px); }
-  .marine article[data-page="0"] .metrics .spark { height: 18px; margin-top: 0; }
-  .marine article[data-page="0"] .metrics .chg { font-size: 11px; }
-  .marine article[data-page="0"] strong { margin-left: clamp(0px, 1.6vw, 24px); }
+  .marine article[data-page="0"] .metrics button:nth-child(4) {
+    border-radius: 14px 24px 12px 28px;
+    background: linear-gradient(135deg, #007a87 0%, #005b70 55%, #00475f 100%);
+  }
+  .marine article[data-page="0"] .metrics small {
+    flex: 0 0 100%;
+    font-size: clamp(13px, 1.05vw, 15px);
+  }
+  .marine article[data-page="0"] .metrics .num { display: flex; align-items: baseline; gap: 4px; }
+  .marine article[data-page="0"] .metrics strong {
+    margin-left: 0;
+    font-size: clamp(26px, 2.6vw, 40px);
+  }
+  .marine article[data-page="0"] .metrics .unit { font-size: 13px; }
+  .marine article[data-page="0"] .metrics .chg { font-size: 11px; white-space: nowrap; }
+
   .marine article[data-page="0"] > .row {
     margin: 10px 0 0;
     padding: 11px 20px;
@@ -178,6 +214,8 @@
     margin: 0 auto;
     padding: 16px clamp(18px, 2.6vw, 36px) 10px;
   }
+  /* 巡测页横屏不再保留顶部的「巡测」大标题 */
+  .marine article[data-page="1"] .page-title { display: none; }
   .marine .page-title {
     display: flex;
     align-items: center;
@@ -228,4 +266,109 @@
     padding: 14px 24px 12px;
     border-radius: 20px;
   }
+}
+
+/* ======================================================================
+   宽横屏巡测页（≥ 880px）：左测点滑动栏 + 中指标卡 + 右对比表（横纵轴互换）
+   ====================================================================== */
+@media (orientation: landscape) and (min-width: 880px) {
+  .marine article[data-page="1"] {
+    display: grid;
+    max-width: min(100%, 1460px);
+    grid-template-columns: 164px minmax(0, 1fr) minmax(320px, .62fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "loc  loc   loc"
+      "side info  cmp"
+      "side time  cmp"
+      "side cards cmp"
+      "side foot  cmp";
+    column-gap: 20px;
+    align-content: start;
+    padding-top: 14px;
+  }
+  .marine article[data-page="1"] > .line:first-child { grid-area: loc; }
+  .marine article[data-page="1"] > .options { grid-area: side; }
+  .marine article[data-page="1"] > p:nth-of-type(1) { grid-area: info; margin: 2px 0 4px; }
+  .marine article[data-page="1"] > p:nth-of-type(2) { grid-area: time; margin: 0 0 10px; }
+  .marine article[data-page="1"] > .metrics { grid-area: cards; margin: 0; }
+  .marine article[data-page="1"] > .cmp { grid-area: cmp; }
+  .marine article[data-page="1"] > footer { grid-area: foot; }
+
+  /* 左侧测点栏：三格竖向排布 + 会滑动的选中块 + 底部滑动条 */
+  .marine article[data-page="1"] > .options.tour-rail {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    align-self: start;
+    padding: 8px;
+    border-radius: 22px;
+    background: #0e355f;
+  }
+  .marine article[data-page="1"] > .options.tour-rail::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    height: 58px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #36f2df, #6ff7ea);
+    box-shadow: 0 6px 18px #36f2df55;
+    transform: translateY(calc(var(--idx, 0) * 64px));
+    transition: transform .28s cubic-bezier(.4, 0, .2, 1);
+    pointer-events: none;
+  }
+  .marine article[data-page="1"] > .options.tour-rail button {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    min-height: 58px;
+    justify-content: center;
+    padding: 0 8px;
+    border-radius: 16px;
+    background: none;
+    color: #c6daef;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color .2s;
+  }
+  .marine article[data-page="1"] > .options.tour-rail button.on {
+    background: none;
+    color: #021e3b;
+    font-weight: 700;
+  }
+  .marine article[data-page="1"] > .options.tour-rail .tour-slider {
+    display: block;
+    width: 100%;
+    margin: 8px 0 2px;
+    accent-color: #36f2df;
+    cursor: pointer;
+  }
+
+  /* 右侧对比表：横纵轴互换（行=测点，列=指标） */
+  .marine article[data-page="1"] > .cmp {
+    margin: 0;
+    padding: 18px 20px;
+    align-self: stretch;
+  }
+  .marine .cmp-portrait { display: none; }
+  .marine .cmp-landscape { display: table; }
+  .marine .cmp-landscape th,
+  .marine .cmp-landscape td { padding: 12px 4px; font-size: 13px; }
+  .marine .cmp-landscape thead th { font-size: 12px; white-space: nowrap; }
+  .marine .cmp-landscape thead th button {
+    gap: 2px;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8fb2d0;
+  }
+  .marine .cmp-landscape tbody th { font-weight: 400; }
+  .marine .cmp-landscape tbody th button { gap: 2px; padding: 0; font-size: 13px; font-weight: 600; }
+  .marine .cmp-landscape tbody tr.row-on { background: rgba(54, 242, 223, .1); }
+  .marine .cmp-landscape tbody tr.row-on th button { color: #fff; font-weight: 700; }
 }
