@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import {House,Ship,MapPin,ArrowUpRight,ChevronRight,Bell,Compass,Cloud,Folder,Thermometer,Waves,Bubbles,Leaf} from 'lucide-react'
+import {House,Ship,MapPin,ArrowUpRight,ChevronRight,Bell,Compass,Cloud,Folder,Thermometer,Waves,Bubbles,Leaf,Sparkles} from 'lucide-react'
 import Intro from './Intro'
 import {Location,Guide,readSite,sites} from './Welcome'
 
@@ -13,6 +13,9 @@ const labels=['水温','盐度','溶解氧','叶绿素 a']
 const units=['°C','PSU','mg/L','μg/L']
 const offsets=[[0,.4,.2,.7,1.1,.9],[0,-.1,-.3,.1,.4,.2],[0,.1,-.2,-.5,-.3,-.6],[0,.2,.6,.3,.1,.4]]
 const signed=n=>Math.abs(n)<.05?'0.0':(n>0?'+':'')+n.toFixed(1)
+/* 渔业智能助手（fisheries-ai）分析页地址：可用构建环境变量 VITE_FISHERIES_AI_URL 覆盖，
+   默认指向本机 uvicorn 运行的端口。 */
+const agentUrl=import.meta.env.VITE_FISHERIES_AI_URL||'http://127.0.0.1:8000/static/chat.html'
 
 /* 指标卡里的 30 天迷你趋势 */
 function Spark({series}){
@@ -91,7 +94,9 @@ export default function Mobile(){
   {tab===0?<><section className="hero">{!custom&&<span className="station">A01</span>}<div><h2>三维海图</h2><a href={import.meta.env.DEV?'http://127.0.0.1:5173/':'/map/index.html'}>进入可视化系统 <ArrowUpRight size={17}/></a></div></section>
   {custom?empty:<><div className="line"><h3>无人船巡测</h3><button onClick={()=>{setStep(-1);go(1)}}>全部测点 <ChevronRight size={16}/></button></div>
   <small>A01 · 网箱东侧　09:30　水深 0.5 m</small>{metrics}
-  <button className="row" onClick={()=>go(4)}><Bell color="#ffa43e" fill="#ffa43e"/>溶解氧趋势提醒<ChevronRight/></button></>}</>:<>
+  <button className="row" onClick={()=>go(4)}><Bell color="#ffa43e" fill="#ffa43e"/>溶解氧趋势提醒<ChevronRight/></button></>}
+  <button className="ai-entry" onClick={()=>{const w=window.open(agentUrl,'_blank','noopener');if(!w)location.href=agentUrl}}><span className="ai-ic"><Sparkles size={18}/></span><span className="ai-tx"><b>渔业智能助手</b><small>AI 养殖分析 · 智能问答</small></span><ArrowUpRight size={18} className="ai-go"/></button>
+  </>:<>
   <h2 className="page-title">{tabs[tab]||'风险提醒'}</h2>
   {custom?(tab===3?<section><Compass/><h3>{name}</h3><p>自定义地点 · 暂未绑定设备</p></section>:empty):<>
   {tab===1&&<><p>无人船 01　·　巡测完成 3 / 3</p>
