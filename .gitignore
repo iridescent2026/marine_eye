@@ -40,3 +40,7 @@ Thumbs.db
 
 # Qoder Sites 本地描述符
 *.qoder.site
+
+# --- 渔业智能助手（fisheries-ai）本地运行产物 ---
+.hf/
+torchinductor_*/
