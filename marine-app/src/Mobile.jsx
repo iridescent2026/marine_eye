@@ -1,5 +1,5 @@
-import React,{useState} from 'react'
-import {House,Ship,MapPin,ArrowUpRight,ChevronRight,Bell,Compass,Cloud,Folder,Thermometer,Waves,Bubbles,Leaf,Sparkles} from 'lucide-react'
+import React,{useState,useEffect,useRef} from 'react'
+import {House,Ship,MapPin,ArrowUpRight,ChevronRight,Bell,Compass,Cloud,Folder,Thermometer,Waves,Bubbles,Leaf,Sparkles,Camera,X,ScanLine} from 'lucide-react'
 import Intro from './Intro'
 import {Location,Guide,readSite,sites} from './Welcome'
 
@@ -70,7 +70,19 @@ export default function Mobile(){
   const custom=site<0
   const [metric,select]=useState(0)
   const [point,pick]=useState(0)
+  const [shotOpen,openShot]=useState(false)
+  const [shotUrl,setShotUrl]=useState('')
+  const [shotStep,setShotStep]=useState('pick')
+  const fileRef=useRef(null)
+  const timerRef=useRef(null)
+  useEffect(()=>{if(!shotOpen)return;const onKey=e=>{if(e.key==='Escape')closeShot()};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[shotOpen])
+  useEffect(()=>()=>{if(shotUrl)URL.revokeObjectURL(shotUrl)},[shotUrl])
   function move(i){setStep(i);go(Math.max(0,i));pick(0)}
+  function openAgent(){const w=window.open(agentUrl,'_blank','noopener');if(!w)window.location.href=agentUrl}
+  function closeShot(){clearTimeout(timerRef.current);openShot(false);setShotStep('pick');setShotUrl('')}
+  function pickShot(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;setShotUrl(URL.createObjectURL(f));setShotStep('ready')}
+  function resetShot(){clearTimeout(timerRef.current);setShotStep('pick');setShotUrl('')}
+  function analyzeShot(){if(!shotUrl||shotStep!=='ready')return;setShotStep('analyzing');clearTimeout(timerRef.current);timerRef.current=setTimeout(()=>setShotStep(s=>s==='analyzing'?'result':s),1300)}
   const trend=m=>custom?[]:offsets[m].map(n=>values[site][m]+n)
   const series=trend(metric)
   const location=<button className="location" onClick={()=>edit(true)}><MapPin size={18}/><span>{name}</span><ChevronRight size={16}/></button>
@@ -95,7 +107,6 @@ export default function Mobile(){
   {custom?empty:<><div className="line"><h3>无人船巡测</h3><button onClick={()=>{setStep(-1);go(1)}}>全部测点 <ChevronRight size={16}/></button></div>
   <small>A01 · 网箱东侧　09:30　水深 0.5 m</small>{metrics}
   <button className="row" onClick={()=>go(4)}><Bell color="#ffa43e" fill="#ffa43e"/>溶解氧趋势提醒<ChevronRight/></button></>}
-  <button className="ai-entry" onClick={()=>{const w=window.open(agentUrl,'_blank','noopener');if(!w)location.href=agentUrl}}><span className="ai-ic"><Sparkles size={18}/></span><span className="ai-tx"><b>渔业智能助手</b><small>AI 养殖分析 · 智能问答</small></span><ArrowUpRight size={18} className="ai-go"/></button>
   </>:<>
   <h2 className="page-title">{tabs[tab]||'风险提醒'}</h2>
   {custom?(tab===3?<section><Compass/><h3>{name}</h3><p>自定义地点 · 暂未绑定设备</p></section>:empty):<>
@@ -125,5 +136,32 @@ export default function Mobile(){
   <button onClick={()=>{select(2);go(2)}}>查看预测曲线 <ChevronRight size={16}/></button></section>}</>} {tab===3&&<button className="row" onClick={()=>move(0)}>新手教学 <ChevronRight/></button>}</>}
   <footer>巡测、预测和提醒均为模拟数据，仅供展示</footer></article>
   {step>=0&&<Guide step={step} move={move} custom={custom}/>}
-  <nav>{tabs.map((s,i)=>{const Icon=icons[i];return <button key={s} aria-current={tab===i?"page":undefined} className={tab===i?'active':''} onClick={()=>{setStep(-1);go(i)}}><Icon size={22}/>{s}</button>})}</nav></main>
+  <nav>{tabs.map((s,i)=>{const Icon=icons[i];return <button key={s} aria-current={tab===i?"page":undefined} className={tab===i?'active':''} onClick={()=>{setStep(-1);go(i)}}><Icon size={22}/>{s}</button>})}</nav>
+  {tab===0&&step<0&&<div className="home-fabs">
+    <button className="fab fab-camera" onClick={()=>openShot(true)} aria-label="拍照识鱼种" title="拍照识鱼种"><span className="fab-orb"><Camera size={24}/></span><span className="fab-label">识鱼种</span></button>
+    <button className="fab fab-ai" onClick={openAgent} aria-label="渔业智能助手" title="渔业智能助手"><span className="fab-orb"><img src="mascot.png" alt=""/></span><span className="fab-label">AI 助手</span></button>
+  </div>}
+  {shotOpen&&<div className="shot" role="dialog" aria-modal="true" aria-label="拍照识鱼种">
+    <div className="shot-mask" onClick={closeShot}/>
+    <section className="shot-panel">
+      <input ref={fileRef} className="shot-file" type="file" accept="image/*" capture="environment" onChange={pickShot}/>
+      <div className="shot-head">
+        <span className="shot-badge"><ScanLine size={17}/></span>
+        <div><h3>拍照识鱼种</h3><p>拍一张鱼的照片，快速判断品种</p></div>
+        <button className="shot-x" onClick={closeShot} aria-label="关闭"><X size={18}/></button>
+      </div>
+      {shotUrl?<div className="shot-photo"><img src={shotUrl} alt="已选照片"/>{shotStep==='analyzing'&&<span className="shot-scanning"><ScanLine size={15}/>正在识别鱼种…</span>}{shotStep==='result'&&<span className="shot-done">识别完成</span>}</div>
+        :<button className="shot-drop" onClick={()=>fileRef.current&&fileRef.current.click()}><span className="shot-drop-ic"><Camera size={26}/></span><b>点击拍照或上传照片</b><small>支持 JPG / PNG · 照片仅在本机预览</small></button>}
+      {shotStep==='result'?<div className="shot-result">
+        <span className="shot-tag"><Sparkles size={12}/>示例识别结果</span>
+        <h4>大黄鱼<small>置信度 92%</small></h4>
+        <p className="shot-latin">Larimichthys crocea · 石首鱼科</p>
+        <p className="shot-note">以上为界面演示数据，鱼种识别模型尚未接入。</p>
+        <div className="shot-actions"><button className="shot-ghost" onClick={resetShot}>重新拍摄</button><button className="shot-primary" onClick={closeShot}>完成</button></div>
+      </div>
+      :shotUrl?<div className="shot-actions"><button className="shot-ghost" disabled={shotStep==='analyzing'} onClick={resetShot}>重新选择</button><button className="shot-primary" disabled={shotStep==='analyzing'} onClick={analyzeShot}>{shotStep==='analyzing'?'分析中…':'开始分析鱼种'}</button></div>
+      :<p className="shot-hint">拍好后点击「开始分析鱼种」，即可得到鱼种判断结果。</p>}
+    </section>
+  </div>}
+  </main>
 }

@@ -80,14 +80,13 @@
   .marine article[data-page="0"] {
     display: grid;
     grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
     grid-template-areas:
       "loc   loc"
       "hero  head"
       "hero  note"
       "hero  metrics"
       "hero  row"
-      "hero  ai"
       "hero  footer";
     column-gap: clamp(16px, 2.4vw, 34px);
     align-content: start;
@@ -99,7 +98,6 @@
   .marine article[data-page="0"] > .hero + .line + small { grid-area: note; }
   .marine article[data-page="0"] > .metrics { grid-area: metrics; }
   .marine article[data-page="0"] > .row { grid-area: row; }
-  .marine article[data-page="0"] > .ai-entry { grid-area: ai; width: 100%; margin: 10px 0 0; }
   .marine article[data-page="0"] > footer { grid-area: footer; }
 
   .marine article[data-page="0"] .hero {
@@ -204,6 +202,11 @@
     font-size: 15px;
   }
   .marine footer { margin: 10px 0 2px; font-size: 12px; }
+  .marine .home-fabs .fab { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); gap: 2px; }
+  .marine .home-fabs .fab-camera { left: 16px; }
+  .marine .home-fabs .fab-ai { right: 16px; }
+  .marine .home-fabs .fab-orb { width: 46px; height: 46px; }
+  .marine .home-fabs .fab-label { padding: 1px 7px; font-size: 10px; }
 
   /* ---------- 其余标签页：居中宽栏 ---------- */
   .marine article[data-page="1"],
