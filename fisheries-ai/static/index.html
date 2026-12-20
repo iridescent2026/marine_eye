@@ -66,6 +66,14 @@
       transition: .2s;
     }
     .cta:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(54, 242, 223, .42); }
+    .back {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      margin-top: 14px; padding: 7px 14px; border-radius: 999px;
+      font-size: 12.5px; color: var(--text2, #c6daef); text-decoration: none;
+      background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1);
+      transition: .2s;
+    }
+    .back:hover { color: #fff; border-color: rgba(54, 242, 223, .4); background: rgba(54, 242, 223, .1); }
     .foot { margin-top: 22px; font-size: 11.5px; color: #6f93b3; }
     @media (prefers-reduced-motion: reduce) {
       .avatar { animation: none; }
@@ -80,8 +88,24 @@
     <div class="avatar"><img src="/static/mascot.png" alt="渔业智能助手吉祥物"></div>
     <h1>渔业智能助手</h1>
     <p>智能养殖分析伙伴，为你提供每日养殖建议与即时养殖问答。</p>
-    <a class="cta" href="/static/chat.html">开始咨询 →</a>
+    <a class="cta" href="/static/chat.html" id="start-chat">开始咨询 →</a>
+    <a class="back" href="/" id="workbench-back">← 返回工作台</a>
     <p class="foot">· 养殖有疑问，随时问我 ·</p>
   </main>
+  <script>
+    // 从工作台跳转过来时带 from；「开始咨询」和「返回工作台」沿用同一个返回目标，
+    // 避免进入对话后点返回又落回助手落地页而回不到原界面。
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var from = params.get('from');
+      if (!from || !/^https?:\/\//i.test(from)) from = '/';
+      var chat = document.getElementById('start-chat');
+      if (chat) {
+        chat.setAttribute('href', '/static/chat.html?from=' + encodeURIComponent(from));
+      }
+      var back = document.getElementById('workbench-back');
+      if (back) back.setAttribute('href', from);
+    })();
+  </script>
 </body>
 </html>

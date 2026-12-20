@@ -16,6 +16,50 @@ const signed=n=>Math.abs(n)<.05?'0.0':(n>0?'+':'')+n.toFixed(1)
 /* 渔业智能助手（fisheries-ai）分析页地址：可用构建环境变量 VITE_FISHERIES_AI_URL 覆盖，
    默认指向本机 uvicorn 运行的端口。 */
 const agentUrl=import.meta.env.VITE_FISHERIES_AI_URL||'http://127.0.0.1:8000/static/chat.html'
+/* 三维海图地址（「进入可视化系统」）：
+   - 构建产物（后端 /m/、线上静态站、打包 exe）：同源 /map/index.html，必然可用。
+   - Vite dev：海图在另一个端口（根目录 start.cmd 起的 5173，经 /api 代理 5002 实时数据），
+     那个端口没起时，再回退到 5002 后端自己托管的 /map/。运行时逐个探测，找到可用地址再跳转。
+   可用 VITE_MAP_URL 覆盖；选择结果记在 localStorage 以加快再次进入。 */
+const MAP_URL=import.meta.env.VITE_MAP_URL||(import.meta.env.DEV?'http://127.0.0.1:5173/':'/map/index.html')
+const MAP_KEY='marine-eye.map-url.v1'
+/* DEV 模式下依次尝试的候选地址（生产构建只保留同源地址） */
+const MAP_CANDIDATES=import.meta.env.DEV
+  ?Array.from(new Set([MAP_URL,'http://127.0.0.1:5002/map/index.html']))
+  :[MAP_URL]
+function getMapUrl(){
+  try{const v=localStorage.getItem(MAP_KEY)||'';if(v&&/^(https?:\/\/|\/)/i.test(v))return v}catch{}
+  return MAP_URL
+}
+function probe(url){
+  const ctrl=typeof AbortController!=='undefined'?new AbortController():null
+  const t=setTimeout(()=>ctrl&&ctrl.abort(),1200)
+  return fetch(url,{cache:'no-store',mode:'no-cors',signal:ctrl?ctrl.signal:undefined})
+    .then(()=>true).catch(()=>false).finally(()=>clearTimeout(t))
+}
+/* 入口点击：本地/同源地址先探活；不可用则在候选里换下一个，都没有则提示。
+   渲染前的 href 用 getMapUrl()，保证未拦截时（键盘触发、meta 键、无 JS）也能直接跳。 */
+function openMap(e){
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return
+  const href=getMapUrl()
+  if(!/^(https?:)?\//i.test(href))return
+  const candidates=Array.from(new Set([href,...MAP_CANDIDATES]))
+  e.preventDefault()
+  const tryNext=(list)=>{
+    if(list.length===0){
+      alert('未找到可用的三维海图页面。\n请先运行根目录 start.cmd（启动 API 与三维海图），再打开本页面。')
+      return
+    }
+    const [url,...rest]=list
+    probe(url).then(ok=>{
+      if(ok){
+        try{if(url!==getMapUrl())localStorage.setItem(MAP_KEY,url)}catch{}
+        window.location.href=url
+      }else tryNext(rest)
+    })
+  }
+  tryNext(candidates)
+}
 
 /* 指标卡里的 30 天迷你趋势 */
 function Spark({series}){
@@ -78,7 +122,15 @@ export default function Mobile(){
   useEffect(()=>{if(!shotOpen)return;const onKey=e=>{if(e.key==='Escape')closeShot()};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[shotOpen])
   useEffect(()=>()=>{if(shotUrl)URL.revokeObjectURL(shotUrl)},[shotUrl])
   function move(i){setStep(i);go(Math.max(0,i));pick(0)}
-  function openAgent(){const w=window.open(agentUrl,'_blank','noopener');if(!w)window.location.href=agentUrl}
+  function openAgent(){
+    // 带上当前工作台地址作为 from，助手页的「返回」直接回到原界面
+    let url=agentUrl
+    try{
+      const sep=url.indexOf('?')<0?'?':'&'
+      url=url+sep+'from='+encodeURIComponent(window.location.href)
+    }catch{}
+    const w=window.open(url,'_blank','noopener');if(!w)window.location.href=url
+  }
   function closeShot(){clearTimeout(timerRef.current);openShot(false);setShotStep('pick');setShotUrl('')}
   function pickShot(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;setShotUrl(URL.createObjectURL(f));setShotStep('ready')}
   function resetShot(){clearTimeout(timerRef.current);setShotStep('pick');setShotUrl('')}
@@ -103,7 +155,7 @@ export default function Mobile(){
   <header><img src="logo.png" alt=""/><div>智海渔图<small>MARINE EYE</small></div><em>模拟演示</em><button aria-label="预警" onClick={()=>{setStep(-1);go(4)}}><Bell size={21}/></button></header>
   <article key={tab} data-page={tab}>
   <div className="line">{location}</div>
-  {tab===0?<><section className="hero">{!custom&&<span className="station">A01</span>}<div><h2>三维海图</h2><a href={import.meta.env.DEV?'http://127.0.0.1:5173/':'/map/index.html'}>进入可视化系统 <ArrowUpRight size={17}/></a></div></section>
+  {tab===0?<><section className="hero">{!custom&&<span className="station">A01</span>}<div><h2>三维海图</h2><a href={getMapUrl()} onClick={openMap}>进入可视化系统 <ArrowUpRight size={17}/></a></div></section>
   {custom?empty:<><div className="line"><h3>无人船巡测</h3><button onClick={()=>{setStep(-1);go(1)}}>全部测点 <ChevronRight size={16}/></button></div>
   <small>A01 · 网箱东侧　09:30　水深 0.5 m</small>{metrics}
   <button className="row" onClick={()=>go(4)}><Bell color="#ffa43e" fill="#ffa43e"/>溶解氧趋势提醒<ChevronRight/></button></>}

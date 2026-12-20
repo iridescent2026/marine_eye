@@ -351,6 +351,30 @@
   </main>
 
   <script>
+    // 返回目标：优先取调用方（智海渔图工作台）传入的 from 参数，
+    // 其次用同标签历史里的上一页（如从工作台直接打开），最后才回助手落地页。
+    // 这样从主页面「AI 助手」进入时点返回能回到原界面，不会困在助手里。
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var back = params.get('from');
+      if (!back || !/^https?:\/\//i.test(back)) {
+        back = '';
+        try {
+          var referrer = document.referrer;
+          if (referrer && referrer !== window.location.origin + window.location.pathname) {
+            back = referrer;
+          }
+        } catch (e) { /* ignore */ }
+      }
+      if (!back) back = '/static/index.html';
+      var link = document.querySelector('.back');
+      if (link) {
+        link.setAttribute('href', back);
+        link.setAttribute('rel', 'noopener');
+      }
+    })();
+  </script>
+  <script>
     const messagesEl = document.getElementById('messages');
     const questionEl = document.getElementById('question');
     let welcomeEl = document.getElementById('welcome');
